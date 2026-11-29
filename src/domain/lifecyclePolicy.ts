@@ -18,6 +18,11 @@ export type ApproveDecision =
   | { kind: "Close"; to: ReservationState.EXPIRED; cause: "APPROVAL_DEADLINE" }
   | { kind: "Allocate" };
 
+// CR-C11-01: aktivní expirace (worker) — Keep, nebo stejné Close jako u Approve po termínu.
+export type ExpireDecision =
+  | { kind: "Keep" }
+  | { kind: "Close"; to: ReservationState.EXPIRED; cause: "APPROVAL_DEADLINE" };
+
 export type AllocationDecision = { kind: "Free" } | { kind: "Conflict"; conflictingReservationId: string };
 
 // OP-03: BR-04 cutoff, then BR-05 routing. A Resource that requires approval
@@ -46,6 +51,16 @@ export function decideApprove(current: ReservationRecord, now: Date): ApproveDec
     return { kind: "Close", to: ReservationState.EXPIRED, cause: "APPROVAL_DEADLINE" };
   }
   return { kind: "Allocate" };
+}
+
+// CR-C11-01 / BR-06: expirace bez pokusu o Approve. Stejné pravidlo termínu
+// (isApprovalExpired) jako decideApprove — jediný vlastník pravidla. Jiný stav
+// než PENDING_APPROVAL (mezitím schváleno, zamítnuto, zrušeno) se nemění.
+export function decideExpire(current: ReservationRecord, now: Date): ExpireDecision {
+  if (isApprovalExpired(current, now)) {
+    return { kind: "Close", to: ReservationState.EXPIRED, cause: "APPROVAL_DEADLINE" };
+  }
+  return { kind: "Keep" };
 }
 
 // BR-02 against the CONFIRMED reservations of the same Resource read under its

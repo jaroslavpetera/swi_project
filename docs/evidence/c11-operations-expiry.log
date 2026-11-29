@@ -1,0 +1,20 @@
+2026-11-29T13:02:00.626Z [harness] Start aplikace
+2026-11-29T13:02:01.157Z [app stdout] {"time":"2026-11-29T13:02:01.154Z","level":"info","component":"process","event":"startup","port":36415,"pid":18120,"approvalExpiryIntervalMs":60000}
+2026-11-29T13:02:01.157Z [app stdout] Reservation service listening on port 36415
+2026-11-29T13:02:01.157Z [app stdout] Index route: http://localhost:36415/
+2026-11-29T13:02:01.293Z [harness] S1: create + confirm platné rezervace
+2026-11-29T13:02:01.345Z [harness] S2: confirm překrývající se rezervace [19:00, 21:00)
+2026-11-29T13:02:01.407Z [harness] S3: zastavuji PostgreSQL (pg_ctl stop -m fast)
+2026-11-29T13:02:01.728Z [app stderr] {"time":"2026-11-29T13:02:01.727Z","level":"error","component":"http","event":"request_failed","operation":"POST /reservations","status":500,"errorType":"PrismaClientKnownRequestError","code":"P1017","cause":"Server has closed the connection.","where":"src/repositories/reservationRepository.ts:80"}
+2026-11-29T13:02:01.729Z [harness] S3: odpověď během výpadku: 500 za 12 ms
+2026-11-29T13:02:01.729Z [harness] S3: spouštím PostgreSQL znovu
+2026-11-29T13:02:01.951Z [harness] S4: zastavuji aplikaci
+2026-11-29T13:02:01.952Z [app stdout] {"time":"2026-11-29T13:02:01.952Z","level":"info","component":"process","event":"shutdown_requested","signal":"SIGTERM"}
+2026-11-29T13:02:01.960Z [app stdout] {"time":"2026-11-29T13:02:01.959Z","level":"info","component":"process","event":"shutdown_complete"}
+2026-11-29T13:02:01.998Z [harness] S4: aplikace skončila, exit code 0, signal null
+2026-11-29T13:02:01.998Z [harness] S4: start aplikace znovu
+2026-11-29T13:02:02.469Z [app stdout] {"time":"2026-11-29T13:02:02.468Z","level":"info","component":"process","event":"startup","port":36415,"pid":18177,"approvalExpiryIntervalMs":60000}
+2026-11-29T13:02:02.469Z [app stdout] Reservation service listening on port 36415
+2026-11-29T13:02:02.469Z [app stdout] Index route: http://localhost:36415/
+2026-11-29T13:02:02.628Z [app stdout] {"time":"2026-11-29T13:02:02.628Z","level":"info","component":"process","event":"shutdown_requested","signal":"SIGTERM"}
+2026-11-29T13:02:02.635Z [app stdout] {"time":"2026-11-29T13:02:02.635Z","level":"info","component":"process","event":"shutdown_complete"}

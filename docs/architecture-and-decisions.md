@@ -889,6 +889,22 @@ počítá `rules.ts::isApprovalExpired` se stejným `Clock` jako Lifecycle. Čte
 nezapisuje a pravidlo termínu má jediného vlastníka; fyzický EXPIRED bez akce (worker,
 varianta C) zůstává DEFER — [karta změny](intent-and-change.md#c08--cr-c08-01--controlled-change-card).
 
+**Revize 29. 11. 2026 (CR-C11-01, varianta C) — nahrazuje „Rozhodnutí“ výše:** peer review C08
+(Jaroslav Petera) určil, že obsluha potřebuje EXPIRED fyzicky v DB. Proto ADR-04 znovu otevíráme
+podle jeho vlastní podmínky. EXPIRED nově zapisuje i **worker Reservation Lifecycle**. Body, které
+ADR-04 požadoval určit před workerem:
+
+| Požadavek ADR-04 | Rozhodnutí |
+|---|---|
+| R-16, BR-06, OP-05, diagramy, V-05.7 | Změněny ve [specifikaci](specification.md) a [stavovém diagramu](diagrams/state-diagram.md). Čtení dál nic nezapisuje. V-05.7 platí jen do běhu workeru. Test V-05.7 spouští Lifecycle bez workeru a zůstává beze změny. |
+| Vlastnictví (ADR-03) | Plánovač `src/services/approvalExpiryWorker.ts` stav nemění ani neotevírá transakce. Volá `ReservationService.expireOverdueApprovals()`, které pro každou žádost otevře `inResourceTransaction`, znovu načte stav pod zámkem a rozhodne přes `decideExpire` (= `isApprovalExpired`, stejné pravidlo jako Approve). `lifecycle-ownership.test.ts` beze změny prochází. |
+| Souběh Reject / Approve / Cancel | Serializuje je zámek Resource. Kdo commitne první, vyhraje: worker pak žádost přeskočí (`skipped`), nebo Reject/Approve dostane 409. Ověřeno 10 + 10 souběžnými běhy na PostgreSQL (`tests/spec/c11-approval-expiry.test.ts`). Víc instancí aplikace je bezpečné ze stejného důvodu. |
+| Retry | Chyba jedné žádosti nezastaví ostatní (`failed`). Selhaný běh i žádost se zopakují v dalším intervalu. Zápis je idempotentní, protože EXPIRED je terminální a druhý běh nic nemění. |
+| Interval / zpoždění | `APPROVAL_EXPIRY_INTERVAL_MS`, výchozí 60 s, `0` worker vypne. První běh proběhne hned po startu a dožene, co propadlo během výpadku. Uložený stav se tak opozdí nejvýš o jeden interval. V tomto okně obsluhu dál chrání příznak `approvalOverdue` (C09). |
+| Metrika / log | Řádek `{"component":"expiry","event":"approvals_expired","count","ids"}` se zapíše, jen když se něco expirovalo. Chyby se logují jako `expiry_failed` (jedna žádost) nebo `sweep_failed` (celý běh). Backlog lze zjistit dotazem na PENDING_APPROVAL po termínu; samostatnou metriku nezavádíme, protože aplikace nemá monitoring. |
+| Spojení s DB | Worker má vlastního klienta Prisma (vlastní pool). Ve sdíleném poolu po výpadku DB selhal první HTTP požadavek na mrtvém spojení workeru (C10 S3 FAIL, viz [evidence](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c)). |
+| Notifikace | Nadále mimo rozsah (R-15). |
+
 ### L2. Architektonické pravidlo
 
 **Architektonické pravidlo:** Stav Reservation smí měnit pouze Reservation Lifecycle

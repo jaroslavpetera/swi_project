@@ -1,6 +1,6 @@
 import { ReservationStore, ReservationTx } from "../repositories/reservationRepository.js";
 import { ReservationInput, ReservationRecord, ReservationState } from "../domain/types.js";
-import { isCancellable, isPastCancellationWindow } from "../domain/rules.js";
+import { APPROVAL_GRACE_MINUTES, isCancellable, isPastCancellationWindow } from "../domain/rules.js";
 import { Clock, systemClock } from "../domain/clock.js";
 import {
   ApproveDecision,
@@ -8,6 +8,7 @@ import {
   decideAllocation,
   decideApprove,
   decideConfirm,
+  decideExpire,
 } from "../domain/lifecyclePolicy.js";
 
 export class OverlapError extends Error {
@@ -68,6 +69,14 @@ export class MissingResourceError extends Error {
 // value and is thrown only after commit.
 type Outcome = { reservation: ReservationRecord } | { expired: Error };
 
+// CR-C11-01: výsledek jednoho běhu aktivní expirace. `skipped` = mezitím rozhodnuto
+// jinak (schváleno, zamítnuto, zrušeno, už EXPIRED); `failed` se zkusí znovu příštím během.
+export interface ExpirySweepResult {
+  expired: string[];
+  skipped: string[];
+  failed: { id: string; error: unknown }[];
+}
+
 // Reservation Lifecycle (C03 ADR-03, C05 DD): the only element that decides
 // Reservation state transitions, including the BR-02 allocation decision.
 // LifecyclePolicy decides; this orchestrator runs every decision inside a
@@ -125,6 +134,32 @@ export class ReservationService {
 
       return { reservation: await tx.transition(reservation, ReservationState.CANCELLED) };
     });
+  }
+
+  // CR-C11-01 (varianta C): uloží EXPIRED všem čekajícím žádostem, kterým uplynul termín
+  // BR-06, bez pokusu o Approve. Každá žádost má vlastní transakci pod zámkem svého Resource
+  // a rozhoduje se na stavu načteném pod ním (ADR-03) — souběžný Approve/Reject/Cancel buď
+  // commitnul dřív (žádost se přeskočí), nebo počká. Chyba jedné žádosti nezastaví ostatní.
+  async expireOverdueApprovals(scope: { resourceId?: string } = {}): Promise<ExpirySweepResult> {
+    const now = this.clock.now();
+    const latestStart = new Date(now.getTime() + APPROVAL_GRACE_MINUTES * 60_000);
+    const candidates = await this.repository.findPendingApprovalsStartingBy(latestStart, scope.resourceId);
+    const result: ExpirySweepResult = { expired: [], skipped: [], failed: [] };
+    for (const candidate of candidates) {
+      try {
+        let changed = false;
+        await this.decide(candidate.id, async (tx, current, lockedNow) => {
+          const decision = decideExpire(current, lockedNow);
+          if (decision.kind === "Keep") return { reservation: current };
+          changed = true;
+          return { reservation: await tx.transition(current, decision.to) };
+        });
+        (changed ? result.expired : result.skipped).push(candidate.id);
+      } catch (error) {
+        result.failed.push({ id: candidate.id, error });
+      }
+    }
+    return result;
   }
 
   private async apply(

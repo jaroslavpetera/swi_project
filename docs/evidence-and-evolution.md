@@ -790,12 +790,12 @@ B2 PENDING_APPROVAL R1 `[11:00Z, 12:00Z)`. B1 i B2 vznikají skutečným API (Cr
 
 | Položka | Záznam |
 |---|---|
-| C08 Change Card a rozhodnutí | [CR-C08-01](intent-and-change.md#c08--cr-c08-01--controlled-change-card) — **ACCEPT varianta A** (odvozený příznak při čtení na serveru), C = DEFER. Rozhodnutí je stále **návrh**: řádek *Peer reviewer* v kartě není vyplněn → podmínka pro RC níže. |
+| C08 Change Card a rozhodnutí | [CR-C08-01](intent-and-change.md#c08--cr-c08-01--controlled-change-card) — **ACCEPT varianta A** (odvozený příznak při čtení na serveru), C = DEFER. Peer review (Jaroslav Petera, 29. 11. 2026): **obsluha potřebuje EXPIRED fyzicky v DB** → A sama nestačí, varianta C se znovu otevírá → RC níže **HOLD**. |
 | Before / after | before = `ff027e3` (tag `c08-before`); after = **`a3da8be`** (tag **`c09-rc1`**, větev `c09`): `d490daf` změna CR-C08-01 + CI, `8d244a2` a `a3da8be` provozní log C10. |
 | Dotčená tvrzení a nová AC | BR-06 / OP-05 (spec): čtení smí vrátit `approvalOverdue`; nový příklad **V-05.10**. AC-01…AC-05 z karty změny. Beze změny: BR-02, R-16, ADR-03, ADR-04, stavový model. |
 | Změněno | `src/http/app.ts` (`createApp(prisma, clock = systemClock)`, pole `approvalOverdue` přes `rules.ts::isApprovalExpired`), `public/app.js` + `styles.css` (počítadlo, štítek „Po termínu schválení“, bez **Schválit**), `specification.md` BR-06/OP-05, poznámka k ADR-04, README API, `frontend.md`, `.github/workflows/ci.yml`. |
 | N/A (se zdůvodněním) | Schéma DB a migrace — příznak se počítá, neukládá. Stavový diagram — žádný nový stav ani přechod. Availability (OP-02) — PENDING ani EXPIRED stůl neblokuje. Konfigurace — lhůta 30 min zůstává konstantou. |
-| Peer review | **BLOCKED** — čeká na Jardu nebo Honzu (review PR `c09` → `main`). Ke kritice: (1) stačí příznak, nebo je potřeba EXPIRED v DB (reporty)? (2) Tlačítko **Zrušit** v UI dál používá hodiny prohlížeče (`Date.now()`), jen u BR-03 — mimo rozsah CR, ale stejná třída rizika jako C06 F2. |
+| Peer review | **PASS** — code review PR `c09` → `main` provedl **Jaroslav Petera, 29. 11. 2026: v pořádku**, bez požadovaných změn (zapsáno s AI na jeho pokyn). Otevřené body ke kritice zůstávají jako známá omezení: (1) příznak vs. EXPIRED v DB — rozhoduje peer review C08 v kartě změny; (2) **Zrušit** v UI používá hodiny prohlížeče (BR-03, mimo rozsah CR). |
 
 ### Testy (expected stanovené v C08 před implementací)
 
@@ -833,6 +833,7 @@ nová izolovaná DB). Uložený stav čte druhé spojení (`oracle = new PrismaC
 | Pokus | Prostředí | Příkazy | Výsledek |
 |---|---|---|---|
 | CI (čistý runner, žádné lokální soubory) | Ubuntu 24.04, Node 24.22.3 | `npm ci`, `npm test`, `npm run test:frontend` | PASS (běh 45185464459) — dokládá, že není potřeba nezdokumentovaný lokální soubor |
+| Čistý klon z GitHubu, spuštěný AI (29. 11. 2026) — **nenahrazuje** reprodukci členem týmu | WSL2 Linux 6.6 (Windows), Node 24.14.0 | `git clone` → `git checkout c09-rc1` (`a3da8be`) → `npm ci` → `npm test` → `cp .env.example .env` → `npm run dev` → `GET /` a `GET /menu-items` | PASS: 155/155 (17 souborů); UI 200, menu 9 položek; Ctrl+C ukončí aplikaci i DB. Bez ruční opravy. Jediný krok navíc je kopie `.env` (README ho uvádí). Nalezeno: chybějící `shutdown_complete` pod `npm run start` (viz C10, doplněk 29. 11.) |
 | Jiný člen týmu podle README | — | `git clone` → `git checkout c09-rc1` → `npm ci` → `npm test` → `npm run dev` → otevřít `http://localhost:3000` | **NOT RUN** — provede Jarda nebo Honza a zapíše OS, Node, výsledek a případnou skrytou opravu sem |
 
 **Známá omezení:** propadlé žádosti zůstávají v DB jako PENDING_APPROVAL, dokud je nikdo nezkusí schválit (R-05,
@@ -841,15 +842,41 @@ varianta C odložena); přímé dotazy do DB je počítají jako čekající. Tl
 **Dopad na riziko R-05 (C07):** dosud nebylo ošetřené. Teď je ošetřená viditelnost: obsluha propadlou žádost
 pozná a nenabízí se jí ke schválení. Fyzická expirace v DB zůstává ACCEPT (ADR-04). Trigger beze změny.
 Navrhovaná úroveň zůstává LOW (2); potvrdí vlastník Honza.
+**Aktualizace 29. 11. 2026:** trigger R-05 nastal — peer review C08 (Jaroslav Petera) požaduje fyzický stav EXPIRED
+v DB. Odezva ACCEPT už neplatí; navrženo **REDUCE** přes variantu C (nový CR). Úroveň přehodnotí vlastník Honza
+(L teď 3 — požadavek je potvrzený).
+**Aktualizace 29. 11. 2026 (CR-C11-01):** REDUCE provedeno: EXPIRED se ukládá nejpozději jeden interval workeru
+(60 s) po termínu. Zbytkové riziko je LOW. Potvrdí vlastník Honza.
 
 ### Rozhodnutí o release candidate
 
 **CONDITIONAL** (navrhuje Michal, 23. 11. 2026). Všechny AC a regrese prošly lokálně i v CI.
 Podmínky pro změnu na **READY**:
 
-1. peer review rozhodnutí C08 zapsané v kartě změny;
-2. code review PR `c09` → `main` od Jardy nebo Honzy;
+1. ~~peer review rozhodnutí C08 zapsané v kartě změny~~ — **zapsáno** (Jaroslav Petera, 29. 11. 2026): výsledek je **ne** — obsluha potřebuje EXPIRED v DB → HOLD;
+2. ~~code review PR `c09` → `main` od Jardy nebo Honzy~~ — **splněno** (Jaroslav Petera, 29. 11. 2026, OK);
 3. čistý checkout a `npm test` jiným členem týmu (řádek výše).
+
+**Rozhodnutí o kandidátovi (Jaroslav Petera, 29. 11. 2026, zapsáno s AI):** opravu zastavení procesu
+(C10, doplněk 29. 11.) **nepřijímáme jako známé omezení**. READY se bude posuzovat na novém tagu **`c09-rc2`**
+nad commitem s opravou v `src/index.ts` a testem `tests/process-shutdown.test.ts`; `c09-rc1` zůstává
+CONDITIONAL a dál se nepovyšuje. Čistý checkout (podmínka 3) proběhne už nad `c09-rc2`.
+Důvod: oprava je malá, má regresní test a nemění data ani API; vydat kandidáta se známou chybou v logu
+zastavení by bylo zbytečné.
+
+**Stav po peer review C08 (29. 11. 2026): HOLD.** Podle pravidla níže: review odhalilo, že obsluha potřebuje
+EXPIRED fyzicky v DB, takže varianta A sama nestačí. RC (ani `c09-rc2`) se nepovýší na READY, dokud
+nebude rozhodnuta a implementována varianta C (nový change request, viz [revize karty](intent-and-change.md#c08--cr-c08-01--controlled-change-card)). Změny z C09 v `main` zůstávají — nejsou chybné,
+jen neúplné vůči potřebě obsluhy; revert se nedělá.
+
+**Aktualizace 29. 11. 2026 — varianta C implementována (CR-C11-01):** důvod HOLD je odstraněn
+([evidence](#c11--cr-c11-01-aktivní-expirace-varianta-c)). Nový kandidát bude **`c11-rc1`**. Nahrazuje plánovaný
+`c09-rc2` a obsahuje opravu zastavení procesu i CR-C11-01. Stav: **CONDITIONAL**. Podmínky pro READY:
+
+1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí);
+2. code review commitu s CR-C11-01 (jiný člen než autor commitu);
+3. zelená CI nad commitem s tagem `c11-rc1`;
+4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu.
 
 Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obsluha potřebuje EXPIRED fyzicky v DB
 (pak varianta C).
@@ -870,7 +897,7 @@ Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obslu
 | Úspěšné potvrzení | Exp: create 201 DRAFT, confirm 200 CONFIRMED. **Act:** 201, 200 CONFIRMED. **PASS** | Čtení z DB: právě 1 řádek, stav CONFIRMED. | Log nevzniká a **není potřeba**: výsledek nese odpověď a uložený stav. Logovat každý úspěch by byl šum. |
 | Zamítnutá kolize | Exp: confirm `[19:00, 21:00)` vedle CONFIRMED `[18:00, 20:00)` → 409 s ID konfliktní rezervace, R2 zůstane DRAFT. **Act:** 409 „overlaps with confirmed reservation …“, R1 CONFIRMED, R2 DRAFT. **PASS** | Čtení z DB: na stole právě 1 CONFIRMED (R1), R2 DRAFT. | Log nevzniká a **vědomě ho nepřidáváme**. Je to očekávaný doménový výsledek (BR-02), ne technická chyba. Odpověď 409 ho klientovi popíše úplně. Auditní stopu nevyžaduje žádný požadavek (R-7 bez identity). Kdyby přibyl požadavek na audit, patří do DB, ne do provozního logu. |
 | Technická porucha a obnova | Exp: po zastavení DB (`pg_ctl stop -m fast`) vrátí create 5xx, proces nespadne a nic se nezapíše; po startu DB další operace projde bez restartu aplikace. **Act:** 500 za 11–13 ms, proces běží, 0 zapsaných řádků; po obnově create 201 a confirm 200. **PASS** | Výsledek zápisu během výpadku je pro klienta neznámý → **neopakovali jsme ho naslepo**, nejdřív jsme z DB ověřili, že řádek nevznikl (0). Teprve pak nový pokus. | **Před:** víceřádkový stack trace bez času a bez HTTP operace (route šla vyčíst jen z řádku `app.ts:169`); kód `P1017` „Server has closed the connection“ byl vidět. **Po:** jeden řádek `{"time":"…","level":"error","component":"http","event":"request_failed","operation":"POST /reservations","status":500,"errorType":"PrismaClientKnownRequestError","code":"P1017","cause":"Server has closed the connection.","where":"src/repositories/reservationRepository.ts:77"}`. Čas, komponenta, operace i typ problému jsou tedy v logu. **Log je potřeba.** |
-| Restart aplikace | Exp: po zastavení a novém startu je R1 stále CONFIRMED a lze vytvořit i potvrdit další rezervaci. **Act:** R1 CONFIRMED přes API i v DB; R4 201 → 200. **PASS** | Přehled stolu přes API a samostatně čtení z DB (R1, R4 CONFIRMED). | **Před:** jen „Reservation service listening on port …“ bez času. **Po:** `{"event":"startup","port":…,"pid":…}` s časem. Restart je vidět jako nový `startup` s jiným `pid`. Zastavení: na Windows `kill()` proces ukončí okamžitě, takže řádek `shutdown_requested` se nezapíše. Zapíše se při Ctrl+C nebo SIGTERM na Linuxu (handler v `src/index.ts`). Na Windows **NOT VERIFIED**. V logu PostgreSQL je u restartu vidět „connection was forcibly closed by the remote host“ ve stejný okamžik. |
+| Restart aplikace | Exp: po zastavení a novém startu je R1 stále CONFIRMED a lze vytvořit i potvrdit další rezervaci. **Act:** R1 CONFIRMED přes API i v DB; R4 201 → 200. **PASS** | Přehled stolu přes API a samostatně čtení z DB (R1, R4 CONFIRMED). | **Před:** jen „Reservation service listening on port …“ bez času. **Po:** `{"event":"startup","port":…,"pid":…}` s časem. Restart je vidět jako nový `startup` s jiným `pid`. Zastavení: na Windows `kill()` proces ukončí okamžitě, takže řádek `shutdown_requested` se nezapíše. Na Linuxu (WSL2, 29. 11. 2026) se při Ctrl+C i SIGTERM zapíše `shutdown_requested`, ale pod `npm run start` původně **chyběl `shutdown_complete`** a proces skončil kódem 130 — viz *Doplněk 29. 11.* níže (opraveno). Na Windows (Ctrl+C) stále **NOT VERIFIED**. V logu PostgreSQL je u restartu vidět „connection was forcibly closed by the remote host“ ve stejný okamžik. |
 
 **Co logovat a co jsme zjistili:**
 
@@ -893,6 +920,72 @@ Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obslu
   Log říká, jak aplikace reagovala, ne jaký je stav dat.
 - **Bez tajných údajů:** log neobsahuje tělo požadavku, e-maily ani `DATABASE_URL` (ověřeno v uložených logech).
   Jednotkový test formátu je `tests/logging.test.ts`.
+
+**Doplněk 29. 11. 2026 — zastavení procesu pod `npm run start` (nalezeno a opraveno, připraveno s AI):**
+
+| Spuštění | Signál | Před opravou (`a3da8be`) | Po opravě |
+|---|---|---|---|
+| `npm run start` (tsx CLI) | Ctrl+C (SIGINT celé skupině) | `startup`, `shutdown_requested`; **bez `shutdown_complete`**, exit 130 | `startup`, `shutdown_requested`, `shutdown_complete` |
+| `npm run start` (tsx CLI) | SIGTERM jen aplikaci | totéž, bez `shutdown_complete` | všechny tři události |
+| `node --import tsx src/index.ts` (skript C10, `validation:env`) | SIGINT / SIGTERM | všechny tři události | všechny tři události |
+
+- **Proč to C10 neodhalilo:** skript C10 i `validation:env` spouští aplikaci přes `node --import tsx`, kde chyba nenastane;
+  na Windows `kill()` handler vůbec nespustí.
+- **Příčina:** tsx v procesu aplikace přepisuje `process.listenerCount` (svůj posluchač nepočítá) a Prisma 5 má vlastní
+  exit-hook, který při „žádném jiném posluchači“ zavolá `process.exit(130)`. Náš `process.once` se při prvním volání
+  odregistruje, takže Prisma ukončila proces dřív, než doběhl `server.close` a `$disconnect`.
+- **Oprava:** `src/index.ts` — `process.on` + příznak `shuttingDown` (opakovaný signál se ignoruje).
+- **Regresní test:** `tests/process-shutdown.test.ts` spustí aplikaci jako `npm run start`, provede dotaz do DB, pošle
+  SIGINT/SIGTERM a čeká tři události a kód 0. Na původním kódu **2 FAIL**, po opravě PASS. `npm test` **157/157**,
+  `verify:c02` (SQLite) 155 passed + 2 skipped (přeskočený je jen PG-specifický `lock-mechanism`; nový test běží
+  v obou profilech). Na Windows se test přeskočí.
+- **Vztah k release:** oprava je až za tagem `c09-rc1`, tag ji neobsahuje. Kandidát pro READY by měl být nový tag (např. `c09-rc2`)
+  nad commitem s opravou, nebo tým chybu vědomě přijme jako známé omezení `c09-rc1`.
+- **Dopad na data:** žádný — data se zapisují v transakcích, chyba se týkala jen posledního řádku logu a čistého odpojení od DB.
+
+## C11 — CR-C11-01 aktivní expirace (varianta C)
+
+> Připraveno s AI na pokyn Jaroslava Petery 29. 11. 2026. Všechny běhy proběhly skutečně na WSL2 (Linux 6.6),
+> Node.js 24.14.0, PostgreSQL 16.14 (embedded), nad `9155280` + necommitnutými změnami CR-C11-01.
+> Karta změny: [CR-C11-01](intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c).
+> **Peer review karty a code review zatím chybí** (BLOCKED, ne PASS).
+
+**Pořadí:** testy (oracle z karty) byly napsány před kódem. Před implementací selhaly: unit testy 9× FAIL
+(`decideExpire is not a function`), test plánovače neměl modul. Pak přišla implementace a testy prošly bez úprav
+oracle.
+
+| Test ID | Oracle | Příkaz / data | Expected | Výsledek | Evidence |
+|---|---|---|---|---|---|
+| V-05.11 decideExpire | AC-C3 | `tests/services/approvalExpiry.unit.test.ts` | −30:01 Keep, −30:00 Close→EXPIRED; jiné stavy Keep | PASS | [`c11-postgres-tests.json`](evidence/c11-postgres-tests.json) |
+| V-05.11 sweep (in-memory) | AC-C1–C6 | tamtéž, pevné hodiny | expirace jen po termínu; zámek → čtení → zápis → commit; Approve/Reject během čekání na zámek vyhraje (`skipped`); 2. běh bez účinku; chyba jedné žádosti → `failed`, ostatní expirují | PASS (7) | tamtéž |
+| Plánovač | AC-C6, AC-C7 | `tests/services/approvalExpiryWorker.test.ts`, falešné časovače | běh hned + v intervalu; bez překryvu; `stop()` počká; log jen při expiraci/chybě; výjimka proces neshodí; parsování `APPROVAL_EXPIRY_INTERVAL_MS` | PASS (5) | tamtéž |
+| V-05.11 PostgreSQL | AC-C1, AC-C2 | `tests/spec/c11-approval-expiry.test.ts`, uložený stav čte druhé spojení | −30:01 PENDING; −30:00 EXPIRED; přehled EXPIRED/`false`; Approve 409; stůl volný | PASS | tamtéž |
+| Souběh worker × Reject | AC-C4 | tamtéž, 10 souběžných kol po termínu | vyhraje právě jeden; REJECTED ⇔ Reject 200, EXPIRED ⇔ Reject chyba | PASS | tamtéž |
+| Souběh worker × Approve | AC-C4 | tamtéž, 10 kol v termínu | vždy EXPIRED, nikdy CONFIRMED; chyba Approve odpovídá tomu, kdo zapsal | PASS | tamtéž |
+| Worker v intervalu | AC-C6 | tamtéž, interval 50 ms | EXPIRED bez zásahu do 5 s | PASS | tamtéž |
+| Regrese | AC-C5 | celá sada (V-05.7/8/10, C08 TC-01…03, V-04R.*, lock, `lifecycle-ownership`) | vše projde | **176/176** (21 souborů) PostgreSQL; SQLite `verify:c02` 174 + 2 skipped | tamtéž |
+| UI | AC-C5 | `npm run test:frontend` | beze změny | PASS (všechny kontroly) | běh 29. 11., reporty nepřepsány |
+| Živě, celá aplikace | AC-C2, AC-C7 | `APPROVAL_EXPIRY_INTERVAL_MS=1000 npm run validation:env`; žádost se začátkem za 30:20, Confirm → PENDING | bez zásahu EXPIRED | termín 13:00:46 → log `approvals_expired` 13:00:46.902, přehled EXPIRED, Approve 409, čisté ukončení | ruční běh |
+
+**Provozní situace C10 se zapnutým workerem** (`node scripts/c10-operations.mjs c11-operations-expiry`):
+
+| Běh | S1 úspěch | S2 kolize | S3 výpadek DB a obnova | S4 restart |
+|---|---|---|---|---|
+| 1. — worker sdílí Prisma klienta s HTTP | PASS | PASS | **FAIL**: po obnově DB create **500** (P1017 „Server has closed the connection“) | PASS |
+| kontrola — stejný kód, `APPROVAL_EXPIRY_INTERVAL_MS=0` | PASS | PASS | PASS (201, 200) | PASS |
+| 2. — worker má vlastní Prisma klient (oprava) | PASS | PASS | PASS: během výpadku 500 / 0 zapsaných řádků, po obnově 201 → 200 | PASS — [JSON](evidence/c11-operations-expiry.json), [log](evidence/c11-operations-expiry.log) |
+
+- **Nalezená chyba:** první běh workeru při startu otevřel ve sdíleném poolu druhé spojení. Po výpadku DB v poolu zůstalo
+  mrtvé a první HTTP požadavek po obnově na něm selhal. Kontrolní běh s vypnutým workerem to potvrdil.
+- **Oprava:** worker dostal vlastního klienta, takže chybu po výpadku dostane jen worker. Zaloguje `sweep_failed` a zopakuje
+  běh v dalším intervalu.
+- **Mez:** v tomto běhu worker během výpadku nespustil běh, protože interval je 60 s. `sweep_failed` a retry dokládá jen
+  unit test plánovače.
+- **Obecný poznatek (mimo rozsah):** stejné chování platí pro HTTP pool s víc spojeními (pod zátěží). Po obnově DB může
+  selhat víc požadavků, jeden na každé mrtvé spojení.
+
+**Release:** viz [rozhodnutí o RC](#rozhodnutí-o-release-candidate). Nový kandidát bude obsahovat CR-C11-01 i opravu
+zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL při prvním běhu změní na EXPIRED.
 
 ## C11 — Plán validace
 

@@ -36,6 +36,7 @@ stateDiagram-v2
     PENDING_APPROVAL --> CONFIRMED: approve [no overlap & before approval deadline]
     PENDING_APPROVAL --> REJECTED: reject
     PENDING_APPROVAL --> EXPIRED: approve [now >= start-30min, BR-06]
+    PENDING_APPROVAL --> EXPIRED: expiry worker [now >= start-30min, BR-06, CR-C11-01]
     PENDING_APPROVAL --> CANCELLED: cancel [now < start]
 
     CONFIRMED --> CANCELLED: cancel [now < start]
@@ -53,9 +54,12 @@ Guardy 1:1 s implementací (`src/domain/rules.ts`, `src/services/reservationServ
 | `now < start-30min` (confirm), `before approval deadline` (approve) | `isExpiredDraft` / `isApprovalExpired` (BR-04/BR-06) |
 | `now < start` (cancel) | `!isPastCancellationWindow` (BR-03/R-4) |
 | `resource.requiresApproval` | `Resource.requiresApproval` (BR-05) |
+| `expiry worker` (CR-C11-01) | `ApprovalExpiryWorker` → `ReservationService.expireOverdueApprovals()` → `decideExpire` (= `isApprovalExpired`) pod zámkem Resource |
 
 Upřesnění v0.2 (22. 9. 2026): Reject nemá deadline guard; může ukončit i opožděnou
-čekající žádost. Čtení a Availability nemění stav a nevyvolávají EXPIRED. Cancel na
+čekající žádost. Čtení a Availability nemění stav a nevyvolávají EXPIRED.
+*Doplněk 29. 11. 2026 (CR-C11-01):* EXPIRED vzniká i bez Approve — worker Lifecycle ho uloží nejpozději
+jeden interval po termínu. Opožděný Reject tedy uspěje jen do té doby; pak vrací 409. Cancel na
 CANCELLED je úspěšný no-op i po začátku. CONFIRMED nemá automatický přechod po konci
 intervalu; COMPLETED není v rozsahu. Každý skutečný přechod ověřuje očekávaný stav
 při zápisu; ztracený souběh vrací 409 bez přepsání vítěze. Diagram zobrazuje pouze

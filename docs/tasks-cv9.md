@@ -35,6 +35,18 @@ Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, PR do `ma
    `node scripts/validation-env.mjs --smoke`.
 6. Na Windows ověřit, že při Ctrl+C v `npm run start` vznikne řádek `shutdown_requested` (C10 — NOT VERIFIED).
 
+### Stav k 29. 11. 2026 (připraveno s AI)
+
+| Bod | Co proběhlo | Zbývá |
+|---|---|---|
+| 1 | **hotovo** — peer review C08: Jaroslav Petera. Závěr: obsluha potřebuje EXPIRED v DB → A nestačí ([karta](intent-and-change.md#c08--cr-c08-01--controlled-change-card)) | — |
+| 2 | **hotovo** — code review PR `c09` → `main`: Jaroslav Petera, OK | — |
+| 3 | čistý klon `c09-rc1` na WSL2 spuštěný AI: `npm ci`, `npm test` 155/155, `npm run dev` + UI OK | reprodukce **členem týmu**, nově nad `c11-rc1` |
+| 4 | HOLD po peer review C08 → varianta C implementována → **CONDITIONAL**, kandidát `c11-rc1` ([rozhodnutí](evidence-and-evolution.md#rozhodnutí-o-release-candidate)) | podmínky 1–4 v rozhodnutí |
+| 5 | `--smoke` znovu prošel (5 hostů, 4 stoly, 3 rezervace, exit 0) | lidské projití plánu a karet |
+| 6 | na Linuxu ověřeno; nalezena a opravena chyba (`shutdown_complete` chyběl pod `npm run start`) | Ctrl+C na **Windows** |
+| CR-C11-01 | karta, spec, diagram, ADR-04, testy před kódem, implementace workeru; `npm test` 176/176, SQLite 174 + 2 skipped, frontend PASS, C10 S1–S4 PASS se workerem (po opravě poolu) ([evidence](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c)) | peer review karty (Michal/Honza), code review, commit → CI → tag `c11-rc1` |
+
 ## Jak to vysvětlit na cvičení (po minutě)
 
 - **C09:** Změnu z C08 jsme implementovali přesně podle karty. Server u čekající žádosti počítá

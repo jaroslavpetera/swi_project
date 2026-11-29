@@ -22,6 +22,9 @@ export interface ReservationTx {
 export interface ReservationStore {
   create(input: ReservationInput): Promise<ReservationRecord>;
   findById(id: string): Promise<ReservationRecord | null>;
+  // CR-C11-01: kandidáti na expiraci — PENDING_APPROVAL se začátkem nejpozději `latestStart`.
+  // Jen výběr; o expiraci rozhoduje Lifecycle na stavu načteném pod zámkem.
+  findPendingApprovalsStartingBy(latestStart: Date, resourceId?: string): Promise<ReservationRecord[]>;
   inResourceTransaction<T>(resourceId: string, work: (tx: ReservationTx) => Promise<T>): Promise<T>;
 }
 
@@ -89,6 +92,18 @@ export class ReservationRepository implements ReservationStore {
   async findById(id: string): Promise<ReservationRecord | null> {
     const row = await this.prisma.reservation.findUnique({ where: { id } });
     return row ? toRecord(row) : null;
+  }
+
+  async findPendingApprovalsStartingBy(latestStart: Date, resourceId?: string): Promise<ReservationRecord[]> {
+    const rows = await this.prisma.reservation.findMany({
+      where: {
+        state: ReservationState.PENDING_APPROVAL,
+        startsAt: { lte: latestStart },
+        ...(resourceId ? { resourceId } : {}),
+      },
+      orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+    });
+    return rows.map(toRecord);
   }
 
   async findForResource(resourceId: string): Promise<ReservationRecord[]> {

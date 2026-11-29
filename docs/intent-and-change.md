@@ -149,14 +149,17 @@ ADR-03/04, DD C05 a testy V-05.6–8.
 schválit, a dostává chybu 410; počet čekajících je nadhodnocený. Kompenzace bez změny kódu: proškolit
 obsluhu, že 410 znamená propadlou žádost (neřeší AC-02).
 
-**Peer reviewer and challenged assumption:** *doplní tým (jméno, datum, závěr)*. Ke kritickému posouzení:
-„Stačí obsluze příznak v přehledu, nebo potřebuje stav EXPIRED fyzicky v DB (reporty, export)?“ —
-pokud ano, A nestačí a je třeba C.
+**Peer reviewer and challenged assumption:** **Jaroslav Petera, 29. 11. 2026** (zapsáno s AI na jeho pokyn).
+Posuzovaný předpoklad: „Stačí obsluze příznak v přehledu, nebo potřebuje stav EXPIRED fyzicky v DB (reporty, export)?“
+**Závěr: obsluha potřebuje EXPIRED fyzicky v DB.** Varianta A tedy sama nestačí a je třeba C. Implementace A
+(C09) zůstává platná jako viditelnost v UI. Nesplněný předpoklad je, že stačí jen ona.
 
 **Decision:** **ACCEPT — varianta A** (návrh; vlastník Michal, 2. 11. 2026). Důvod: splňuje všechny AC
 s nejmenší změnou, nemění přijatá rozhodnutí R-16 / ADR-04 a ponechává jediného vlastníka pravidla.
 Varianty B a D zamítnuty (porušují R-16, resp. R-6); C **DEFER** — znovu otevřít, pokud CP2 nebo
 vyučující požaduje fyzický stav EXPIRED bez akce (trigger R-05).
+
+**Revize po peer review (29. 11. 2026):** A nestačí sama, protože peer review vyžaduje fyzický stav EXPIRED v DB. Varianta **C se znovu otevírá** (DEFER → k rozhodnutí): je potřeba nový change request — [CR-C11-01](#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c) (implementováno 29. 11.), s vlastní dopadovou analýzou (worker, souběh worker × Approve pod zámkem ADR-03, revize ADR-04 a R-16, V-05.7) a testy napsanými před implementací. Do jeho implementace byl release C09 **HOLD** ([rozhodnutí o RC](evidence-and-evolution.md#rozhodnutí-o-release-candidate)).
 
 **If ACCEPT: smallest change and acceptance tests to perform in C09:**
 
@@ -175,3 +178,80 @@ o RC v [C09 evidenci](evidence-and-evolution.md#c09--integration-ci-and-release-
 
 **Open uncertainty and next trigger:** zda bude CP2 vyžadovat fyzickou expiraci (→ varianta C);
 trigger: požadavek na reporty / export čekajících žádostí nebo zadání CP2.
+
+## CR-C11-01 — Controlled Change Card: aktivní expirace (varianta C)
+
+> Připraveno s AI na pokyn Jaroslava Petery 29. 11. 2026. Navazuje na peer review
+> [CR-C08-01](#c08--cr-c08-01--controlled-change-card). Implementace a testy:
+> [evidence › CR-C11-01](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c).
+
+**Request source and concrete project need:** peer review CR-C08-01 (Jaroslav Petera, 29. 11. 2026):
+obsluha potřebuje stav EXPIRED **fyzicky v DB** (reporty, export, přímé dotazy). Příznak `approvalOverdue`
+z C09 to nezajistí, protože propadlá žádost zůstává uložená jako PENDING_APPROVAL, dokud ji někdo nezkusí
+schválit. Jde o trigger rizika **R-05** a podmínku pro znovuotevření **ADR-04**.
+
+**Before commit/tag + spec/BR/ADR + schema/config:** `9155280` (`main` po sloučení C09–C11) + oprava zastavení
+procesu z 29. 11. (`src/index.ts`, `tests/process-shutdown.test.ts`); spec v0.2 R-16, BR-06, OP-05, V-05.7/8/10;
+ADR-03, ADR-04 (+ doplněk C09); stavový diagram v0.2; migrace `20261011153000_postgresql_init` beze změny.
+
+**Old accepted behavior / observable limitation:** EXPIRED vzniká jen pokusem o Approve (R-16, ADR-04).
+Bez něj zůstává propadlá žádost v DB jako PENDING_APPROVAL natrvalo. Opožděný Reject ji může kdykoli ukončit
+jako REJECTED (V-05.7).
+
+**New intended behavior, scope, out of scope:** Reservation Lifecycle sám uloží EXPIRED každé PENDING_APPROVAL,
+které uplynul termín BR-06, nejpozději jeden interval workeru po termínu. To platí bez akce uživatele, i po
+restartu (první běh hned po startu). *Mimo rozsah:* notifikace hosta (R-15), změna 30minutové lhůty,
+expirace jiných stavů (DRAFT po BR-04, CONFIRMED po konci), oprávnění (R-7), samostatný monitoring.
+
+**Acceptance conditions:**
+
+| ID | Typ | Podmínka |
+|---|---|---|
+| AC-C1 | pozitivní | Před termínem (`now < startsAt − 30 min`, např. −30:01) worker žádost nemění; Approve uspěje (200 CONFIRMED při volném stole). |
+| AC-C2 | negativní | V termínu nebo po něm worker uloží EXPIRED bez pokusu o Approve. Pak Approve/Reject/Cancel → 409 (BR-06). Stůl zůstává volný. Přehled vrací `EXPIRED`, `approvalOverdue: false`. |
+| AC-C3 | hranice | Přesně v `startsAt − 30:00` (serverové hodiny, UTC) worker expiruje, v −30:01 ne — stejné pravidlo `isApprovalExpired` jako Approve (jediný vlastník). |
+| AC-C4 | souběh | Worker × Reject po termínu a worker × Approve v termínu: vyhraje právě jeden, stav odpovídá odpovědím. Nikdy CONFIRMED po termínu. Zápis jen pod zámkem Resource (ADR-03). |
+| AC-C5 | regrese | Čtení zůstává čisté (R-16). Opakovaný běh nic nemění. Jiné stavy než PENDING_APPROVAL se nemění. BR-02, V-04R.*, `lifecycle-ownership.test.ts`, V-05.7/8/10, C08 TC-01…03 projdou. |
+| AC-C6 | provoz | Chyba u jedné žádosti nezastaví ostatní a zkusí se znovu příštím během. Běhy se nepřekrývají. Výpadek DB neshodí proces a po obnově projdou HTTP operace (C10 S3). Při ukončení worker doběhne před odpojením DB. |
+| AC-C7 | log | Jeden JSON řádek `approvals_expired` (počet, ID) jen při expiraci; `expiry_failed` / `sweep_failed` při chybě. Žádná osobní data. |
+
+**Impact analysis:**
+
+| Dimension / exact artifact | CHANGE / CHECK / NO IMPACT + why | Needed delta / verification |
+|---|---|---|
+| Spec R-16, BR-06, OP-05, stavová tabulka | **CHANGE** — trigger EXPIRED je Approve *nebo* worker; Reject/Cancel po termínu jen do uložení EXPIRED. | Texty + příklad V-05.11. |
+| Stavový diagram | **CHANGE** — nová hrana `PENDING_APPROVAL → EXPIRED: expiry worker`; žádný nový stav. | `diagrams/state-diagram.md`. |
+| ADR-04 | **CHANGE** — revize rozhodnutí podle vlastní podmínky znovuotevření (retry, souběh, interval, log). | `architecture-and-decisions.md`. |
+| ADR-03 / vlastnictví | **CHECK** — zapisuje jen Lifecycle přes `tx.transition` v `inResourceTransaction`; plánovač nic nezapisuje. | `lifecycle-ownership.test.ts` beze změny. |
+| DD C05 (`LifecyclePolicy`, port) | **CHANGE (aditivní)** — `decideExpire`, `ReservationStore.findPendingApprovalsStartingBy`. | Unit testy V-05.11, in-memory fake rozšířen. |
+| Kód | **CHANGE** — `reservationService.ts` (`expireOverdueApprovals`), `approvalExpiryWorker.ts` (nový), `index.ts` (start/stop, vlastní Prisma klient), `reservationRepository.ts`. | Testy níže. |
+| Data / schéma / migrace | **NO IMPACT** na schéma. **CHECK** data — existující propadlé PENDING_APPROVAL se při prvním běhu po nasazení změní na EXPIRED (jednorázový dohnaný zápis). | Uvést v release; rollback je nevrátí (viz níže). |
+| API | **NO IMPACT** na kontrakt — žádný nový endpoint ani pole. Změní se jen to, kdy Reject po termínu vrací 409. | V-05.11, V-05.7 v testu bez workeru. |
+| Frontend | **NO IMPACT** — stav EXPIRED už UI zobrazuje („Vypršená“). Štítek `approvalOverdue` zůstává pro okno do běhu workeru. | `npm run test:frontend`. |
+| Konfigurace | **CHANGE** — `APPROVAL_EXPIRY_INTERVAL_MS` (výchozí 60 000, `0` = vypnuto). | README. |
+| Provoz | **CHECK** — nový periodický proces v aplikaci; další spojení do DB; log. | C10 situace S1–S4 znovu se zapnutým workerem. |
+| Rizika | **CHANGE** — R-05 ošetřeno (REDUCE). Nové riziko: víc instancí = víc běhů (bezpečné díky zámku, jen zbytečná práce). | Registr R-05. |
+
+**Alternatives (navazuje na C08):**
+
+| Option | Meets AC? | Benefit | Cost / failure |
+|---|---|---|---|
+| **C — worker v procesu aplikace, zápis přes Lifecycle** | ano | Jeden vlastník pravidla i zápisu, zámek ADR-03, bez nové infrastruktury. | Zpoždění ≤ interval; každá instance spouští vlastní běh (bezpečné). |
+| C2 — plánovaná úloha v DB (`pg_cron`) / SQL UPDATE | ano | Nezávislé na aplikaci. | Obchází Lifecycle i zámek (porušuje ADR-03, architektonický test). Nefunguje v SQLite profilu. Duplikuje pravidlo v SQL. |
+| C3 — samostatný proces (`npm run expire`) spouštěný cronem OS | ano | Oddělený od HTTP. | Další provozní jednotka, kterou je třeba nasadit a hlídat. Na Windows/vývoji ji nikdo nespustí → v praxi nefunguje. |
+| B — expirace při čtení | AC-C5 ne | — | Porušuje R-16 (zamítnuto už v C08). |
+
+**Decision:** **ACCEPT — varianta C** (rozhodl Jaroslav Petera 29. 11. 2026 na základě peer review CR-C08-01;
+zapsáno s AI). C2 a B jsou zamítnuty kvůli porušení ADR-03, resp. R-16. C3 je zamítnuta kvůli provozní ceně
+bez přínosu pro AC.
+
+**Peer reviewer and challenged assumption:** *doplní Michal nebo Honza (jméno, datum, závěr)* — ne autor
+rozhodnutí. Ke kritice: (1) stačí zpoždění až 60 s, nebo musí být EXPIRED v DB přesně v termínu? (2) Je
+přijatelné, že opožděný Reject po běhu workeru vrací 409 místo REJECTED?
+
+**Rollback:** revert commitu s CR-C11-01, nebo bez nasazení kódu `APPROVAL_EXPIRY_INTERVAL_MS=0` (worker vypnutý,
+chování jako C09). Už uložené EXPIRED se rollbackem nevrátí na PENDING_APPROVAL. Je to terminální stav a jeho
+obsah je pravdivý (termín uplynul).
+
+**Open uncertainty and next trigger:** přesnost zpoždění vůči potřebě obsluhy (ověřit v C12 validaci);
+trigger dalšího kroku: požadavek na notifikaci hosta o propadlé žádosti (R-15).

@@ -57,6 +57,15 @@ export class InMemoryReservationStore implements ReservationStore {
     return row ? { ...row } : null;
   }
 
+  async findPendingApprovalsStartingBy(latestStart: Date, resourceId?: string): Promise<ReservationRecord[]> {
+    this.calls.push("store.findPendingApprovalsStartingBy");
+    return [...this.reservations.values()]
+      .filter((r) => r.state === ReservationState.PENDING_APPROVAL && r.startsAt <= latestStart)
+      .filter((r) => !resourceId || r.resourceId === resourceId)
+      .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())
+      .map((r) => ({ ...r }));
+  }
+
   async inResourceTransaction<T>(resourceId: string, work: (tx: ReservationTx) => Promise<T>): Promise<T> {
     this.beforeLock?.();
     this.beforeLock = undefined;
