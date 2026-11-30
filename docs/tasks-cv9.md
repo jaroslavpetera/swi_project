@@ -42,10 +42,10 @@ Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, sloučeno
 | 1 | **hotovo** — peer review C08: Jaroslav Petera. Závěr: obsluha potřebuje EXPIRED v DB → A nestačí ([karta](intent-and-change.md#c08--cr-c08-01--controlled-change-card)) | — |
 | 2 | **hotovo** — code review změn z větve `c09` po sloučení (bez PR): Jaroslav Petera, OK | — |
 | 3 | čistý klon `c09-rc1` na WSL2 spuštěný AI: `npm ci`, `npm test` 155/155, `npm run dev` + UI OK | reprodukce **členem týmu**, nově nad `c11-rc1` |
-| 4 | HOLD po peer review C08 → varianta C implementována → **CONDITIONAL**, kandidát `c11-rc1` ([rozhodnutí](evidence-and-evolution.md#rozhodnutí-o-release-candidate)) | review proběhla a závěry jsou zapsané (30. 11. 2026); zbývá vypořádat nálezy 1–3 a podmínky 3–4 (CI nad tagem, čistý checkout) |
+| 4 | HOLD po peer review C08 → varianta C implementována → **CONDITIONAL**, kandidát `c11-rc1` ([rozhodnutí](evidence-and-evolution.md#rozhodnutí-o-release-candidate)) | review proběhla a závěry jsou zapsané (30. 11. 2026); nálezy 1–3 opraveny v `1833d12`; zbývá kontrola oprav jiným členem a podmínky 3–4 (CI nad tagem, čistý checkout) |
 | 5 | `--smoke` znovu prošel (5 hostů, 4 stoly, 3 rezervace, exit 0) | kontrola plánu **proběhla** (společně Jarda, Michal a Honza, 30. 11. 2026); určit jména moderátora a zapisovatele |
 | 6 | na Linuxu ověřeno; nalezena a opravena chyba (`shutdown_complete` chyběl pod `npm run start`) | Ctrl+C na **Windows** |
-| CR-C11-01 | karta, spec, diagram, ADR-04, testy před kódem, implementace workeru; `npm test` 176/176, SQLite 174 + 2 skipped, frontend PASS, C10 S1–S4 PASS se workerem (po opravě poolu) ([evidence](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c)) | peer review karty a code review `32780a0` **proběhly** (společně Jarda, Michal a Honza, 30. 11. 2026); schválení je podmíněné; zbývá vypořádat nálezy 1–3 a vytvořit tag `c11-rc1` |
+| CR-C11-01 | karta, spec, diagram, ADR-04, testy před kódem, implementace workeru; `npm test` 176/176, SQLite 174 + 2 skipped, frontend PASS, C10 S1–S4 PASS se workerem (po opravě poolu) ([evidence](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c)) | peer review karty a code review `32780a0` **proběhly** (společně Jarda, Michal a Honza, 30. 11. 2026); nálezy 1–3 opraveny v `1833d12`; zbývá kontrola oprav jiným členem a vytvořit tag `c11-rc1` |
 
 ## Jak to vysvětlit na cvičení (po minutě)
 

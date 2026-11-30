@@ -248,7 +248,7 @@ bez přínosu pro AC.
 **Peer reviewer and challenged assumption:** **peer review karty proběhlo** —
 společně Jarda, Michal a Honza, 30. 11. 2026. Autorem rozhodnutí je Jarda,
 nezávislými účastníky review Michal a Honza. **Závěr: schváleno s výhradou.**
-Zpoždění kolem 60 s i 409 u pozdního Reject tým přijal; zbývá upřesnit, že jeden interval není pevný limit (nález 2).
+Zpoždění kolem 60 s i 409 u pozdního Reject tým přijal; upřesnění, že jeden interval není pevný limit (nález 2), je v `1833d12` a čeká na kontrolu.
 Podrobně: [závěry týmového review](evidence-and-evolution.md#závěry-týmového-review-cr-c11-01). Ke kritice: (1) stačí zpoždění až 60 s, nebo musí být EXPIRED v DB přesně v termínu? (2) Je
 přijatelné, že opožděný Reject po běhu workeru vrací 409 místo REJECTED?
 

@@ -4,7 +4,7 @@
 
 Updated 22 September 2026 by Codex under the instruction to complete issue #9.
 Last change: 29 November 2026 (CR-C11-01) — active expiry: R-16, BR-06, OP-05, state table, example V-05.11
-(option C of CR-C08-01 after peer review; team review 30 November 2026: card approved with a reservation, code review conditional on fixes). Previous: 23 November 2026 (C09) — BR-06 derived
+(option C of CR-C08-01 after peer review; team review 30 November 2026: card approved with a reservation, findings 1–3 fixed in `1833d12`, fix review pending). Previous: 23 November 2026 (C09) — BR-06 derived
 `approvalOverdue` flag on reads and example V-05.10 (CR-C08-01, option A). Earlier: 29 October 2026 (C07) — BR-01 offset and V-01.6/7.
 Authoritative behaviour is defined here; earlier drafts remain in Git.
 Prior analysis: [completion impact](c02-completion-impact.md).

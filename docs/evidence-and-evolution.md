@@ -799,6 +799,9 @@ B2 PENDING_APPROVAL R1 `[11:00Z, 12:00Z)`. B1 i B2 vznikají skutečným API (Cr
 
 ### Testy (expected stanovené v C08 před implementací)
 
+> **Oprava evidence 30. 11. 2026:** původní běh V-05.10 AC-01 nad `a3da8be` ve skutečnosti zkoušel −31:00, ne −30:01.
+> Skutečná hranice −30:01 prošla až nad `1833d12`, viz [běh po opravách](#běh-po-opravách-nálezů-13).
+
 | Test ID | Accepted oracle | Příkaz / data | Expected | Actual | Výsledek | Evidence |
 |---|---|---|---|---|---|---|
 | V-05.10 AC-01 | karta C08 AC-01, BR-06 | `tests/spec/c09-approval-overdue.test.ts`, pevné hodiny `startsAt − 30:01` | `approvalOverdue: false`; Approve 200; v DB CONFIRMED | false; 200; CONFIRMED | PASS | [`c09-postgres-tests.json`](evidence/c09-postgres-tests.json) |
@@ -873,8 +876,8 @@ jen neúplné vůči potřebě obsluhy; revert se nedělá.
 ([evidence](#c11--cr-c11-01-aktivní-expirace-varianta-c)). Nový kandidát bude **`c11-rc1`**. Nahrazuje plánovaný
 `c09-rc2` a obsahuje opravu zastavení procesu i CR-C11-01. Stav: **CONDITIONAL**. Podmínky pro READY:
 
-1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **proběhlo, schváleno s výhradou** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), zbývá nález 2;
-2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **proběhlo, schválení je podmíněné** opravou nálezu 1 (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
+1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **proběhlo, schváleno s výhradou** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), nález 2 opraven v `1833d12`, zbývá kontrola opravy;
+2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **proběhlo, schválení je podmíněné** opravou nálezu 1; opraveno v `1833d12`, zbývá kontrola opravy (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
 3. zelená CI nad commitem s tagem `c11-rc1`;
 4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu.
 
@@ -949,11 +952,14 @@ Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obslu
 > Node.js 24.14.0, PostgreSQL 16.14 (embedded), nad `9155280` + necommitnutými změnami CR-C11-01.
 > Karta změny: [CR-C11-01](intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c).
 > **Peer review karty a code review `32780a0` proběhly** — společně Jarda, Michal a Honza, 30. 11. 2026
-> ([závěry](#závěry-týmového-review-cr-c11-01)). Karta je schválená s výhradou, code review až po opravě nálezu 1, proto zde zatím není PASS.
+> ([závěry](#závěry-týmového-review-cr-c11-01)). Nálezy 1–3 jsou opravené v `1833d12`, opravy ale čekají na kontrolu jiným členem, proto zde zatím není PASS.
 
 **Pořadí:** testy (oracle z karty) byly napsány před kódem. Před implementací selhaly: unit testy 9× FAIL
 (`decideExpire is not a function`), test plánovače neměl modul. Pak přišla implementace a testy prošly bez úprav
 oracle.
+
+> **Oprava evidence 30. 11. 2026:** běhy V-05.11 z 29. 11. v tabulce zkoušely místo −30:01 hodnotu −31:00.
+> Skutečná hranice −30:01 prošla až nad `1833d12`, viz [běh po opravách](#běh-po-opravách-nálezů-13).
 
 | Test ID | Oracle | Příkaz / data | Expected | Výsledek | Evidence |
 |---|---|---|---|---|---|
@@ -991,15 +997,16 @@ zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL p�
 ### Závěry týmového review CR-C11-01
 
 > Závěry přijali společně Jarda, Michal a Honza 30. 11. 2026. Code review se týká commitu `32780a0`.
-> Nálezy 1–3 zatím **nejsou opravené**, release proto zůstává CONDITIONAL.
+> Nálezy 1–3 jsou **opravené v `1833d12`, ale opravy zatím nezkontroloval jiný člen než jejich autor**.
+> Release proto zůstává CONDITIONAL.
 
 | Bod | Závěr týmu | Stav |
 |---|---|---|
-| Karta: stačí uložit EXPIRED až do 60 s po termínu? | Ano pro běžný provoz: Approve po termínu odmítne server hned (410) a přehled do uložení vrací `approvalOverdue`. Text „nejpozději jeden interval“ upřesnit, viz nález 2. | přijato, text čeká na úpravu |
+| Karta: stačí uložit EXPIRED až do 60 s po termínu? | Ano pro běžný provoz: Approve po termínu odmítne server hned (410) a přehled do uložení vrací `approvalOverdue`. Text „nejpozději jeden interval“ upřesnit, viz nález 2. | přijato, text upraven, čeká na kontrolu |
 | Karta: vadí, že pozdní Reject po běhu workeru vrací 409? | Přijato: EXPIRED je terminální stav. Reject do běhu workeru dál projde, výsledek tedy závisí na okamžiku. Známé chování. | přijato |
-| Karta celkem | Schváleno s výhradou (nález 2). | výhrada otevřená |
-| Code review `32780a0` | Schválit po opravě nálezu 1. V návrhu zámku, čtení stavu pod zámkem ani vlastnictví zápisu (ADR-03) není známá blokující chyba. | **podmíněno opravou nálezu 1** |
-| R-05 | Zbytkové riziko LOW (L=1, I=2) po vypořádání nálezů 2 a 3. | odsouhlaseno podmíněně; čeká na nálezy 2 a 3 |
+| Karta celkem | Schváleno s výhradou (nález 2). | nález 2 opraven, čeká na kontrolu |
+| Code review `32780a0` | Schválit po opravě nálezu 1. V návrhu zámku, čtení stavu pod zámkem ani vlastnictví zápisu (ADR-03) není známá blokující chyba. | nález 1 opraven, **čeká na kontrolu opravy** |
+| R-05 | Zbytkové riziko LOW (L=1, I=2) po vypořádání nálezů 2 a 3. | odsouhlaseno podmíněně; nálezy 2 a 3 opraveny, čeká na jejich kontrolu |
 | Plán validace | Bez dalších připomínek. Moderátor a zapisovatel musí být dva různí lidé. | přijato, jména zbývá určit |
 
 **Nálezy a dohodnutý postup:**
@@ -1016,6 +1023,21 @@ zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL p�
 4. **Ukončení čeká na celý běh workeru.** `stop()` čeká na všechny kandidáty a HTTP server se zavře až potom,
    takže do té doby přijímá požadavky. Při mnoha žádostech nebo čekání na zámek to může trvat dlouho.
    Tým to pro rozsah projektu přijímá jako známé omezení.
+
+### Běh po opravách nálezů 1–3
+
+> Spustila AI 30. 11. 2026 v čistém klonu `1833d12`: Windows 11, Node.js 24.21.0, PostgreSQL 16.14.
+> **Nenahrazuje** čistý checkout členem týmu ani kontrolu oprav.
+
+| Kontrola | Výsledek | Evidence |
+|---|---|---|
+| Nález 1: `termín − 1_000 ms` (−30:01) v testech V-05.10 a V-05.11 | PASS | [`c11-review-fixes-postgres-tests.json`](evidence/c11-review-fixes-postgres-tests.json) |
+| Nález 2: formulace v README, specifikaci, ADR-04, diagramu, kartě a evidenci | upraveno | `1833d12` |
+| Nález 3: 2 147 483 647 se přijme, 2 147 483 648 odmítne | test před opravou FAIL, po opravě PASS | [`c11-review-fixes-postgres-tests.json`](evidence/c11-review-fixes-postgres-tests.json) |
+| `npm ci` a typová kontrola (`npm run build -- --noEmit`) | PASS | běh 30. 11. 2026 |
+| `npm test` (PostgreSQL) | PASS: 175 prošlo, 2 přeskočené (celkem 177; ukončení procesu se na Windows nespouští) | [`c11-review-fixes-postgres-tests.json`](evidence/c11-review-fixes-postgres-tests.json) |
+| `npm run verify:c02` (SQLite) | PASS: 173 prošlo, 4 přeskočené (celkem 177) | běh 30. 11. 2026, report nepřepsán |
+| `node scripts/validation-env.mjs --smoke` | PASS včetně readbacku za běhu | běh 30. 11. 2026 |
 
 ## C11 — Plán validace
 
