@@ -849,7 +849,8 @@ Navrhovaná úroveň zůstává LOW (2); potvrdí vlastník Honza.
 v DB. Odezva ACCEPT už neplatí; navrženo **REDUCE** přes variantu C (nový CR). Úroveň přehodnotí vlastník Honza
 (L teď 3 — požadavek je potvrzený).
 **Aktualizace 29. 11. 2026 (CR-C11-01):** REDUCE provedeno: EXPIRED se běžně ukládá do jednoho intervalu workeru
-(60 s) po termínu, není to pevný limit. Zbytkové riziko je LOW. Potvrdí vlastník Honza.
+(60 s) po termínu, není to pevný limit. Zbytkové riziko je LOW
+(tým odsouhlasil 30. 11. 2026, viz [závěry](#závěry-týmového-review-cr-c11-01)).
 
 ### Rozhodnutí o release candidate
 
@@ -876,8 +877,8 @@ jen neúplné vůči potřebě obsluhy; revert se nedělá.
 ([evidence](#c11--cr-c11-01-aktivní-expirace-varianta-c)). Nový kandidát bude **`c11-rc1`**. Nahrazuje plánovaný
 `c09-rc2` a obsahuje opravu zastavení procesu i CR-C11-01. Stav: **CONDITIONAL**. Podmínky pro READY:
 
-1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **proběhlo, schváleno s výhradou** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), nález 2 opraven v `1833d12`, zbývá kontrola opravy;
-2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **proběhlo, schválení je podmíněné** opravou nálezu 1; opraveno v `1833d12`, zbývá kontrola opravy (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
+1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **splněno, schváleno** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), nález 2 opraven v `1833d12` a oprava zkontrolována;
+2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **splněno, schváleno**; nález 1 opraven v `1833d12` a oprava zkontrolována (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
 3. zelená CI nad commitem s tagem `c11-rc1`;
 4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu.
 
@@ -952,7 +953,7 @@ Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obslu
 > Node.js 24.14.0, PostgreSQL 16.14 (embedded), nad `9155280` + necommitnutými změnami CR-C11-01.
 > Karta změny: [CR-C11-01](intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c).
 > **Peer review karty a code review `32780a0` proběhly** — společně Jarda, Michal a Honza, 30. 11. 2026
-> ([závěry](#závěry-týmového-review-cr-c11-01)). Nálezy 1–3 jsou opravené v `1833d12`, opravy ale čekají na kontrolu jiným členem, proto zde zatím není PASS.
+> ([závěry](#závěry-týmového-review-cr-c11-01)). Nálezy 1–3 jsou opravené v `1833d12`, tým opravy zkontroloval. Review: **PASS**. Release zůstává CONDITIONAL (podmínky 3 a 4).
 
 **Pořadí:** testy (oracle z karty) byly napsány před kódem. Před implementací selhaly: unit testy 9× FAIL
 (`decideExpire is not a function`), test plánovače neměl modul. Pak přišla implementace a testy prošly bez úprav
@@ -997,16 +998,17 @@ zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL p�
 ### Závěry týmového review CR-C11-01
 
 > Závěry přijali společně Jarda, Michal a Honza 30. 11. 2026. Code review se týká commitu `32780a0`.
-> Nálezy 1–3 jsou **opravené v `1833d12`, ale opravy zatím nezkontroloval jiný člen než jejich autor**.
-> Release proto zůstává CONDITIONAL.
+> Nálezy 1–3 jsou opravené v `1833d12`. Podle sdělení týmu z 30. 11. 2026 **proběhlo i review všech dnešních změn**:
+> readback (`7594698`), pilot D (`764b908`), opravy (`1833d12`) a evidence (`a8440a5`); připomínky nebyly nahlášeny.
+> Jména recenzentů těchto změn nebyla k zápisu předána. Release zůstává CONDITIONAL, zbývá CI nad tagem a čistý checkout.
 
 | Bod | Závěr týmu | Stav |
 |---|---|---|
-| Karta: stačí uložit EXPIRED až do 60 s po termínu? | Ano pro běžný provoz: Approve po termínu odmítne server hned (410) a přehled do uložení vrací `approvalOverdue`. Text „nejpozději jeden interval“ upřesnit, viz nález 2. | přijato, text upraven, čeká na kontrolu |
+| Karta: stačí uložit EXPIRED až do 60 s po termínu? | Ano pro běžný provoz: Approve po termínu odmítne server hned (410) a přehled do uložení vrací `approvalOverdue`. Text „nejpozději jeden interval“ upřesnit, viz nález 2. | přijato, text upraven a zkontrolován |
 | Karta: vadí, že pozdní Reject po běhu workeru vrací 409? | Přijato: EXPIRED je terminální stav. Reject do běhu workeru dál projde, výsledek tedy závisí na okamžiku. Známé chování. | přijato |
-| Karta celkem | Schváleno s výhradou (nález 2). | nález 2 opraven, čeká na kontrolu |
-| Code review `32780a0` | Schválit po opravě nálezu 1. V návrhu zámku, čtení stavu pod zámkem ani vlastnictví zápisu (ADR-03) není známá blokující chyba. | nález 1 opraven, **čeká na kontrolu opravy** |
-| R-05 | Zbytkové riziko LOW (L=1, I=2) po vypořádání nálezů 2 a 3. | odsouhlaseno podmíněně; nálezy 2 a 3 opraveny, čeká na jejich kontrolu |
+| Karta celkem | Schváleno s výhradou (nález 2). | **schváleno**, výhrada vypořádána |
+| Code review `32780a0` | Schválit po opravě nálezu 1. V návrhu zámku, čtení stavu pod zámkem ani vlastnictví zápisu (ADR-03) není známá blokující chyba. | **schváleno**, oprava nálezu 1 zkontrolována |
+| R-05 | Zbytkové riziko LOW (L=1, I=2) po vypořádání nálezů 2 a 3. | **LOW odsouhlaseno**; nálezy 2 a 3 opraveny a zkontrolovány |
 | Plán validace | Bez dalších připomínek. Moderátor a zapisovatel musí být dva různí lidé. | přijato, jména zbývá určit |
 
 **Nálezy a dohodnutý postup:**
@@ -1027,7 +1029,7 @@ zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL p�
 ### Běh po opravách nálezů 1–3
 
 > Spustila AI 30. 11. 2026 v čistém klonu `1833d12`: Windows 11, Node.js 24.21.0, PostgreSQL 16.14.
-> **Nenahrazuje** čistý checkout členem týmu ani kontrolu oprav.
+> **Nenahrazuje** čistý checkout členem týmu. Review oprav je zapsané zvlášť v závěrech výše.
 
 | Kontrola | Výsledek | Evidence |
 |---|---|---|
