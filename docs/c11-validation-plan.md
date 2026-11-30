@@ -1,7 +1,7 @@
 # C11 — Plán validace (interní protokol týmu)
 
 > Připraveno s AI na pokyn Michala 23. 11. 2026 podle šablony `VALIDATION_PLAN_TEMPLATE_CZ.md`.
-> Aktualizováno s AI 30. 11. 2026: verze, readback za běhu, otázka B6 k expiraci. **Tým změny ještě neprošel.**
+> Aktualizováno s AI 30. 11. 2026: verze, readback za běhu, otázka B6 k expiraci, pilot D zkrácen jen na vytvoření rezervace. **Tým změny ještě neprošel.**
 > **Interní dokument — účastník ho nedostane.** Účastník dostává jen [karty](c11-participant-cards.md).
 > V C11 vznikají podklady, ne výsledky: všechny kolonky výsledků jsou `NOT RUN` až do C12.
 > Kterou metodu (nebo kombinaci) provedeme v C12, upřesní cvičící.
@@ -130,64 +130,49 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 | C1 | NOT RUN | NOT RUN | nezjištěno |
 | C2 | NOT RUN | NOT RUN | nezjištěno |
 
-## D — Krátký pilot
+## D — Krátký pilot: vytvoření rezervace
 
-- **Validační otázka:** Zvládne obsluha s produktem souvislou směnu, kde se plán mění? Tedy
-  rezervaci salonku se schválením, mezitím probíhající návštěvu s objednávkou a placením, a nakonec
-  přesun termínu, který systém neumí jako „úpravu“.
-- **Karta účastníka:** [Karta D — vaše směna](c11-participant-cards.md#karta-d--vaše-směna). Krok 1 je na kartě,
-  další kroky čte moderátor v daný okamžik (bez technického návodu):
-  2. *Vedoucí:* „Žádosti o salonek dnes schvalujete vy. Podívejte se, co čeká na rozhodnutí, a rozhodněte.“
-  3. *Stůl 3:* „Paní Lucie Horáková u stolu 3 si objednává dvakrát Kofolu a guláš. Za chvíli jídlo
-     donesete a paní pak chce zaplatit.“
-  4. *Telefon:* „Volá znovu paní Králová: večírek začne o hodinu později, **od 18:00 do 22:00**.“
-- **Počáteční podmínky, délka, dokumentace:** reset těsně před pilotem (kvůli probíhající návštěvě
-  `c11-seed-03`, která trvá jen 2 h od resetu). Orientačně 20 min. Účastník má UI a jeho texty,
-  README na požádání.
-- **Co a kdy pozorujeme:**
-  - Po kroku 1: pozná, že salonek vyžaduje schválení (stav **Čeká na schválení** po Potvrdit),
-    a co tomu říká.
-  - Po kroku 2: najde čekající žádost a schválí ji.
-  - Po kroku 3: najde sekci **Objednávky a účet** a správnou návštěvu, sestaví objednávku,
-    označí podání a zaplacení a rozumí účtu (objednáno / podáno / zaplaceno).
-  - Po kroku 4 (klíčový): jak řeší změnu času bez funkce „upravit“. Zruší a vytvoří znovu? Nechá
-    obě? Zapomene na nové schválení? Kolikrát se zastaví?
-- **Skutečný stav ověřený v klíčových bodech (readback po krocích 1, 2, 3, 4):**
-  - **po 1:** rezervace Kovo / Salonek / 22. 1. 2027 17:00–21:00 = PENDING_APPROVAL;
-  - **po 2:** CONFIRMED;
-  - **po 3:** objednávka u `c11-seed-03` s položkami 2× Kofola (0,4 l) a 1× Guláš s knedlíkem
-    ve stavu **PAID**;
-  - **po 4:** původní rezervace 17:00–21:00 je CANCELLED a existuje **právě jedna** aktivní
-    rezervace Kovo na salonku 18:00–22:00 ve stavu CONFIRMED (ne DRAFT ani PENDING_APPROVAL).
-
-  Každý mezivýsledek se zapíše **před** dalším krokem; nic se mezi kroky neresetuje.
-- **Dvě otázky pro debrief:** „Kde jste si během směny museli něco domyslet?“ — „Co by vám v běžný
-  pátek večer chybělo nebo zdržovalo?“
-- **Co se v simulaci nedá prokázat:**
+- **Validační otázka:** Dokáže obsluha podle telefonátu vytvořit rezervaci salonku a dovést ji aspoň do stavu
+  **Čeká na schválení**? A ví, v jakém stavu rezervace zůstala?
+- **Karta účastníka:** [Karta D](c11-participant-cards.md#karta-d--rezervace-salonku) — Eva Králová
+  (Kovo Ostrava), pá 22. 1. 2027 17:00–21:00, 12 osob, salonek. Je to celé zadání, moderátor už žádné
+  další kroky nepřidává.
+- **Počáteční podmínky, délka, dokumentace:** reset před pilotem; salonek je v termínu volný. Orientačně
+  10 min. Účastník má UI a jeho texty, README na požádání.
+- **Co pozorujeme:**
+  - výběr hosta, salonku, data a času;
+  - zda po vytvoření (stav **Rozpracovaná**) pokračuje přes **Potvrdit**, nebo skončí dřív;
+  - zda si všimne stavu **Čeká na schválení** a jak ho vlastními slovy vysvětlí;
+  - zaváhání, chyby, úroveň pomoci a kdy řekne „hotovo“.
+- **Předem daný úspěch (readback po „hotovo“):** existuje **právě jedna** aktivní rezervace (mimo CANCELLED,
+  REJECTED a EXPIRED) Kovo / Salonek / 22. 1. 2027 17:00–21:00 ve stavu **PENDING_APPROVAL**, bez nápovědy
+  úrovně 2–3. Schválení není součástí úlohy. Pokud účastník žádost sám schválí, je **CONFIRMED** také úspěch
+  a zapíše se to jako pozorování. **Neúspěch:** rezervace jen DRAFT, jiný stůl nebo čas, duplicitní aktivní
+  rezervace. Pokud účastník považuje PENDING_APPROVAL za konečné potvrzení, zapíše se to jako
+  **rozpor očekávání × produkt**, ne jako technický neúspěch.
+- **Dvě otázky pro debrief (po readbacku):** „Kde jste si při vytváření rezervace museli něco domyslet?“ —
+  „Co byste teď řekli paní Králové o její rezervaci?“
+- **Co pilot neprokáže:**
+  - souvislou směnu: schvalování jako samostatnou úlohu, změnu termínu, objednávky ani placení;
   - provoz více obsluh najednou (souběh ověřují testy V-04R, ne pilot);
-  - dlouhodobá spolehlivost a výkon;
-  - skutečný tlak provozu;
-  - reálné platby — systém jen eviduje stav „zaplaceno“;
-  - že se termín schválení (30 min) projeví u žádosti, protože pilot pracuje s termíny za dva měsíce
+  - dlouhodobou spolehlivost, výkon a skutečný tlak provozu;
+  - že se termín schválení (30 min) projeví u žádosti, protože rezervace je až v lednu 2027
     (očekávání obsluhy zjišťuje otázka B6).
 
-| Krok | Pozorování | Nápověda | Readback | Interpretace |
-|---|---|---|---|---|
-| 1 Salonek | nezjištěno | nezjištěno | NOT RUN | až po provedení |
-| 2 Schválení | nezjištěno | nezjištěno | NOT RUN | až po provedení |
-| 3 Objednávka a placení | nezjištěno | nezjištěno | NOT RUN | až po provedení |
-| 4 Přesun termínu | nezjištěno | nezjištěno | NOT RUN | až po provedení |
-| Debrief | nezjištěno | — | — | — |
+| Úloha | Pozorování | Nápověda | Co si účastník myslí | Readback | Interpretace |
+|---|---|---|---|---|---|
+| D Rezervace salonku | nezjištěno | nezjištěno | nezjištěno | NOT RUN | až po provedení (C12) |
+| Debrief | nezjištěno | — | nezjištěno | — | — |
 
 ## Před C12
 
 - [x] Každá metoda odpovídá skutečné existující aplikaci. Úlohy používají jen existující funkce:
-  vytvořit, potvrdit, schválit, zrušit, dostupnost, objednávka, podání, zaplacení.
+  vytvořit, potvrdit, zrušit, dostupnost. Schválení v pilotu D je možné, ale nevyžaduje se.
 - [x] Účastnické podklady neobsahují skrytý správný postup ani oracle. Karty jsou v samostatném
   souboru a nezmiňují tlačítka **Potvrdit** ani **Schválit**.
 - [x] Interní očekávání jsou stanovena předem; při tvrzeném dokončení máme readback
   (`npm run validation:readback`). Chyba nalezená 30. 11. 2026 (readback padal, když `validation:env`
-  běželo) je opravená. Technicky ověřeno přes API ve stavech po krocích 1–4 pilotu D, včetně objednávky
+  běželo) je opravená. Technicky ověřeno přes API ve stavech původního čtyřkrokového pilotu D, včetně objednávky
   PAID; readback pokaždé exit 0 a aplikace běžela dál. Nejde o výsledek validace s účastníkem.
 - [x] Aplikaci a data lze bezpečně připravit: `npm run validation:env`, rozšířená kontrola `--smoke`
   30. 11. 2026 prošla (Windows). Vývojová DB ani testy se nepoužívají.

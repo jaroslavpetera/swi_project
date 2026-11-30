@@ -990,6 +990,6 @@ zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL p�
 ## C11 — Plán validace
 
 Interní protokol čtyř metod (A pozorované úlohy, B rozhovor a sonda, C scénářové akceptační posouzení,
-D pilot směny) je v [`c11-validation-plan.md`](c11-validation-plan.md). Karty pro účastníka jsou zvlášť
+D krátký pilot: vytvoření rezervace) je v [`c11-validation-plan.md`](c11-validation-plan.md). Karty pro účastníka jsou zvlášť
 v [`c11-participant-cards.md`](c11-participant-cards.md). Prostředí s testovacími daty: `npm run validation:env`,
 nezávislý readback: `npm run validation:readback`. Výsledky jsou do C12 `NOT RUN`.

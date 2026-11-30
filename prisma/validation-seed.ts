@@ -30,7 +30,7 @@ async function main() {
       // Rezervace ke zrušení v úloze A2 (sobota 16. 1. 2027 19:00–21:00).
       { id: "c11-seed-02", resourceId: tables.t1.id, userId: users.tomas.id, state: "CONFIRMED",
         startsAt: new Date("2027-01-16T18:00:00Z"), endsAt: new Date("2027-01-16T20:00:00Z") },
-      // Probíhající návštěva u Stolu 3 (pro objednávky v pilotu D): začala před 30 min, končí za 90 min.
+      // Probíhající návštěva u Stolu 3 (pilot D ji už nepoužívá): začala před 30 min, končí za 90 min.
       { id: "c11-seed-03", resourceId: tables.t3.id, userId: users.lucie.id, state: "CONFIRMED",
         startsAt: new Date(now - minutes(30)), endsAt: new Date(now + minutes(90)) },
     ],

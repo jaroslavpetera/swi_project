@@ -52,13 +52,8 @@ tomu, co byste po zrušení čekali.
 
 ---
 
-## Karta D — vaše směna
+## Karta D — rezervace salonku
 
-Dnes máte službu. Během ní se postupně stane několik věcí; moderátor vám je bude oznamovat
-jako telefonáty nebo pokyny vedoucího. Pracujte jako obvykle a říkejte nahlas, co děláte.
-
-1. Volá paní **Eva Králová** z firmy Kovo Ostrava. Chce na **pátek 22. ledna 2027 od 17:00 do 21:00**
-   pro **12 lidí** salonek na firemní večírek.
-2. *(oznámí moderátor později)*
-3. *(oznámí moderátor později)*
-4. *(oznámí moderátor později)*
+Volá paní **Eva Králová** z firmy Kovo Ostrava. Chce na **pátek 22. ledna 2027 od 17:00 do 21:00**
+pro **12 lidí** salonek na firemní večírek. Zařiďte jí rezervaci. Až budete přesvědčeni, že je
+hotovo, oznamte to.
