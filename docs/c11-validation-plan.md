@@ -11,7 +11,7 @@
 | Položka | Údaj |
 |---|---|
 | Tým / repozitář | Hospoda Devs — https://github.com/jaroslavpetera/swi_project |
-| Verze / commit | plánovaný kandidát **`c11-rc1`** (tag zatím neexistuje). Musí obsahovat `32780a0` (CR-C11-01, worker expirace), opravu readbacku v `scripts/validation-env.mjs` a tento plán. `c09-rc1` (`a3da8be`) se nepoužije: nemá validační prostředí ani worker. **Přesný commit validační instance: doplnit po otagování, před C12** (`git rev-parse HEAD`, čistý `git status`). |
+| Verze / commit | kandidát **`c11-rc1`** = `55e38b0b2dafd736203a492b90d972d1ba65ec12`. Obsahuje `32780a0` (CR-C11-01, worker expirace), opravu readbacku v `scripts/validation-env.mjs` a tento plán. `c09-rc1` (`a3da8be`) se nepoužije: nemá validační prostředí ani worker. **Validační instance poběží z tohoto tagu;** před C12 ověřit `git rev-parse HEAD` a čistý `git status`. Tento řádek byl doplněn v `main` až po vytvoření tagu. |
 | Cílová role a skutečný účel | **Obsluha hospody** (číšník / vedoucí směny). Přijímá rezervace telefonicky a zapisuje je za hosta. Hlavní cíl: **host má stůl opravdu zajištěný** (CONFIRMED), ne jen „zapsaný“ (DRAFT). U salonku navíc rozhoduje o schválení. Host sám systém nepoužívá (R-7, bez přihlášení). |
 | Podporované rozhraní a dokumentace | Webové UI `public/` (sekce **Rezervace**, **Objednávky a účet**, **Hosté a stoly**). Běžná dokumentace = texty v UI (např. „Potvrďte v přehledu nejpozději 30 minut před návštěvou.“) a odstavec o používání v README (sekce Setup, „Na `http://localhost:3000` běží…“). Účastník README dostane jen na požádání; zapíše se jako použití dokumentace, ne jako pomoc týmu. |
 | Prostředí, data, přístupy, reset | `npm run validation:env` → oddělený PostgreSQL (`.local/validation`, port 55433), **vždy nová** DB `validation`, migrace, menu a data z [`prisma/validation-seed.ts`](../prisma/validation-seed.ts); aplikace na `http://localhost:3001`. Bez účtů a hesel (R-7). **Reset = Ctrl+C a znovu `npm run validation:env`** — před každým účastníkem a mezi metodami, nikdy během úlohy. Kontrola před C12: `node scripts/validation-env.mjs --smoke` (ověří data, aplikaci a readback při běžící aplikaci; spouští se, když `validation:env` neběží. Původní smoke bez readbacku prošel 23. 11. a 29. 11. 2026, rozšířený 30. 11. 2026 na Windows 11, Node 24.21.0: 4 stoly, 3 rezervace CONFIRMED, `readbackWhileRunning: true`, exit 0). |
@@ -177,8 +177,7 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 - [x] Aplikaci a data lze bezpečně připravit: `npm run validation:env`, rozšířená kontrola `--smoke`
   30. 11. 2026 prošla (Windows). Vývojová DB ani testy se nepoužívají.
 - [x] Jsou uvedeny limity všech čtyř metod a účastníka.
-- [ ] Plán je uložen pod identifikovatelnou verzí/commitem — po zelené CI nad finálním commitem vytvořit
-  tag `c11-rc1` a doplnit commit do *Společných informací*.
+- [x] Plán je uložen pod identifikovatelnou verzí: tag `c11-rc1` (`55e38b0`), CI zelená.
 - [x] **Skutečné výsledky jsou prázdné (`NOT RUN`).**
 - [x] Tým plán prošel: společně Jarda, Michal a Honza, 30. 11. 2026, bez dalších připomínek.
   Moderátor a zapisovatel budou dva různí lidé; **jména určit před C12**.

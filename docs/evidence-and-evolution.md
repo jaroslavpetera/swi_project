@@ -879,8 +879,8 @@ jen neúplné vůči potřebě obsluhy; revert se nedělá.
 
 1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **splněno, schváleno** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), nález 2 opraven v `1833d12` a oprava zkontrolována;
 2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **splněno, schváleno**; nález 1 opraven v `1833d12` a oprava zkontrolována (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
-3. zelená CI nad commitem s tagem `c11-rc1`;
-4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu.
+3. zelená CI nad commitem s tagem `c11-rc1` — **splněno**: `55e38b0`, běh [46430331912](https://github.com/jaroslavpetera/swi_project/actions/runs/46430331912), oba joby success;
+4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu — **NOT RUN**.
 
 Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obsluha potřebuje EXPIRED fyzicky v DB
 (pak varianta C).
@@ -953,7 +953,7 @@ Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obslu
 > Node.js 24.14.0, PostgreSQL 16.14 (embedded), nad `9155280` + necommitnutými změnami CR-C11-01.
 > Karta změny: [CR-C11-01](intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c).
 > **Peer review karty a code review `32780a0` proběhly** — společně Jarda, Michal a Honza, 30. 11. 2026
-> ([závěry](#závěry-týmového-review-cr-c11-01)). Nálezy 1–3 jsou opravené v `1833d12`, tým opravy zkontroloval. Review: **PASS**. Release zůstává CONDITIONAL (podmínky 3 a 4).
+> ([závěry](#závěry-týmového-review-cr-c11-01)). Nálezy 1–3 jsou opravené v `1833d12`, tým opravy zkontroloval. Review: **PASS**. Release zůstává CONDITIONAL (zbývá podmínka 4).
 
 **Pořadí:** testy (oracle z karty) byly napsány před kódem. Před implementací selhaly: unit testy 9× FAIL
 (`decideExpire is not a function`), test plánovače neměl modul. Pak přišla implementace a testy prošly bez úprav
@@ -1000,7 +1000,7 @@ zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL p�
 > Závěry přijali společně Jarda, Michal a Honza 30. 11. 2026. Code review se týká commitu `32780a0`.
 > Nálezy 1–3 jsou opravené v `1833d12`. Podle sdělení týmu z 30. 11. 2026 **proběhlo i review všech dnešních změn**:
 > readback (`7594698`), pilot D (`764b908`), opravy (`1833d12`) a evidence (`a8440a5`); připomínky nebyly nahlášeny.
-> Jména recenzentů těchto změn nebyla k zápisu předána. Release zůstává CONDITIONAL, zbývá CI nad tagem a čistý checkout.
+> Jména recenzentů těchto změn nebyla k zápisu předána. Tag `c11-rc1` = `55e38b0`, CI zelená. Release zůstává CONDITIONAL, zbývá čistý checkout.
 
 | Bod | Závěr týmu | Stav |
 |---|---|---|
