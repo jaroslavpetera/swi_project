@@ -1,6 +1,7 @@
 # C11 — Plán validace (interní protokol týmu)
 
 > Připraveno s AI na pokyn Michala 23. 11. 2026 podle šablony `VALIDATION_PLAN_TEMPLATE_CZ.md`.
+> Aktualizováno s AI 30. 11. 2026: verze, readback za běhu, otázka B6 k expiraci. **Tým změny ještě neprošel.**
 > **Interní dokument — účastník ho nedostane.** Účastník dostává jen [karty](c11-participant-cards.md).
 > V C11 vznikají podklady, ne výsledky: všechny kolonky výsledků jsou `NOT RUN` až do C12.
 > Kterou metodu (nebo kombinaci) provedeme v C12, upřesní cvičící.
@@ -10,14 +11,14 @@
 | Položka | Údaj |
 |---|---|
 | Tým / repozitář | Hospoda Devs — https://github.com/jaroslavpetera/swi_project |
-| Verze / commit | release candidate `c09-rc1` (`a3da8be`) + validační prostředí z větve `c09` (commit s tímto plánem). Před C12 zapsat přesný commit, ze kterého běží validační instance. |
+| Verze / commit | plánovaný kandidát **`c11-rc1`** (tag zatím neexistuje). Musí obsahovat `32780a0` (CR-C11-01, worker expirace), opravu readbacku v `scripts/validation-env.mjs` a tento plán. `c09-rc1` (`a3da8be`) se nepoužije: nemá validační prostředí ani worker. **Přesný commit validační instance: doplnit po otagování, před C12** (`git rev-parse HEAD`, čistý `git status`). |
 | Cílová role a skutečný účel | **Obsluha hospody** (číšník / vedoucí směny). Přijímá rezervace telefonicky a zapisuje je za hosta. Hlavní cíl: **host má stůl opravdu zajištěný** (CONFIRMED), ne jen „zapsaný“ (DRAFT). U salonku navíc rozhoduje o schválení. Host sám systém nepoužívá (R-7, bez přihlášení). |
 | Podporované rozhraní a dokumentace | Webové UI `public/` (sekce **Rezervace**, **Objednávky a účet**, **Hosté a stoly**). Běžná dokumentace = texty v UI (např. „Potvrďte v přehledu nejpozději 30 minut před návštěvou.“) a odstavec o používání v README (sekce Setup, „Na `http://localhost:3000` běží…“). Účastník README dostane jen na požádání; zapíše se jako použití dokumentace, ne jako pomoc týmu. |
-| Prostředí, data, přístupy, reset | `npm run validation:env` → oddělený PostgreSQL (`.local/validation`, port 55433), **vždy nová** DB `validation`, migrace, menu a data z [`prisma/validation-seed.ts`](../prisma/validation-seed.ts); aplikace na `http://localhost:3001`. Bez účtů a hesel (R-7). **Reset = Ctrl+C a znovu `npm run validation:env`** — před každým účastníkem a mezi metodami, nikdy během úlohy. Kontrola před C12: `node scripts/validation-env.mjs --smoke` (ověřeno 23. 11. 2026 a znovu 29. 11. 2026 na WSL2: 5 hostů, 4 stoly, 3 rezervace CONFIRMED, čisté ukončení, exit 0). |
+| Prostředí, data, přístupy, reset | `npm run validation:env` → oddělený PostgreSQL (`.local/validation`, port 55433), **vždy nová** DB `validation`, migrace, menu a data z [`prisma/validation-seed.ts`](../prisma/validation-seed.ts); aplikace na `http://localhost:3001`. Bez účtů a hesel (R-7). **Reset = Ctrl+C a znovu `npm run validation:env`** — před každým účastníkem a mezi metodami, nikdy během úlohy. Kontrola před C12: `node scripts/validation-env.mjs --smoke` (ověří data, aplikaci a readback při běžící aplikaci; spouští se, když `validation:env` neběží. Původní smoke bez readbacku prošel 23. 11. a 29. 11. 2026, rozšířený 30. 11. 2026 na Windows 11, Node 24.21.0: 4 stoly, 3 rezervace CONFIRMED, `readbackWhileRunning: true`, exit 0). |
 | Výchozí data | Hosté: Petr Malý, Jana Dvořáková, Tomáš Beneš, Eva Králová (Kovo Ostrava s.r.o.), Lucie Horáková. Stoly: Stůl 1 · u okna (2), Stůl 2 (4), Stůl 3 (6), Salonek (14, vyžaduje schválení). Rezervace: `c11-seed-01` Stůl 2 / Dvořáková / pá 15. 1. 2027 18:00–20:00 CONFIRMED; `c11-seed-02` Stůl 1 / Beneš / so 16. 1. 2027 19:00–21:00 CONFIRMED; `c11-seed-03` Stůl 3 / Horáková / právě probíhá (−30 min … +90 min od resetu) CONFIRMED. |
-| Nezávislé ověření stavu | `npm run validation:readback` (jen čtení přímo z DB, mimo UI): stůl, kapacita, host, **stav**, čas v Europe/Prague, čas poslední změny a objednávky. Hláška v UI ani HTTP 201 nejsou důkaz dokončení — rozhoduje readback. |
+| Nezávislé ověření stavu | `npm run validation:readback` **v druhém terminálu, když `validation:env` běží** (na stejném počítači, účastník výpis nevidí). Připojí se k běžící DB, nic nespouští, nezastavuje ani neresetuje, takže jde opakovat po každém kroku. Bez běžícího prostředí skončí hláškou a exit 1. Čte přímo z DB, mimo UI: stůl, kapacita, host, **stav**, čas v Europe/Prague, čas poslední změny a objednávky. Hláška v UI ani HTTP 201 nejsou důkaz dokončení — rozhoduje readback. |
 | Proxy účastník a limity | Student z jiného týmu jako zástupce obsluhy. Nezná provoz hospody ani telefonování s hosty, zato zná podobné webové systémy. Závěry platí pro tohoto účastníka v laboratoři, **ne pro všechny číšníky**. |
-| Známé vlastnosti produktu, které nesmíme vydávat za chybu účastníka | Rezervace nejde upravit — změna času = zrušit a vytvořit novou. Systém nezná počet osob, kapacita stolu je jen informace. Potvrdit lze nejpozději 30 min před začátkem (BR-04). Objednávat lze jen během potvrzené návštěvy (BR-07). |
+| Známé vlastnosti produktu, které nesmíme vydávat za chybu účastníka | Rezervace nejde upravit — změna času = zrušit a vytvořit novou. Systém nezná počet osob, kapacita stolu je jen informace. Potvrdit lze nejpozději 30 min před začátkem (BR-04). Objednávat lze jen během potvrzené návštěvy (BR-07). Nerozhodnutou žádost o schválení systém po termínu (30 min před začátkem) sám uloží jako EXPIRED („Vypršená“), běžně do 60 s (BR-06, CR-C11-01). |
 
 **Obecná pravidla nápovědy (všechny metody):**
 
@@ -80,6 +81,13 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 - **Navazující sonda s produktem:** [Karta B](c11-participant-cards.md#karta-b--sonda-s-produktem-předává-se-až-po-rozhovoru)
   — Jana Dvořáková, čt 21. 1. 2027 17:00–19:00, 2 osoby. „Řekněte, kdy podle vás bylo hotovo.“
   **Potvrzení předem neprozrazovat.** Sonda se předá až po všech pěti otázkách, aby rozhovor neovlivnila.
+- **Doplňková otázka B6 (až po sondě a jejím readbacku, aby je neovlivnila):** „Host požádal o salonek, ale
+  nikdo o žádosti včas nerozhodl. Co byste v systému čekali, že uvidíte, a kdy?“
+  - Zjišťuje, jestli očekávání obsluhy odpovídá automatické expiraci se zpožděním do 60 s (otevřená nejistota
+    [CR-C11-01](intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c)).
+    Moderátor předem neřekne „vypršená“, „60 sekund“ ani „automaticky“.
+  - Pokud se B v C12 neprovádí, položí se na úplném konci zvolené metody, po posledním readbacku.
+  - Zapíše se jen očekávání, ne PASS/FAIL. Jestli systém expiruje správně, dokládají testy V-05.11.
 - **Způsob záznamu:**
   - Ke každé otázce 1–2 **doslovné výroky** (v uvozovkách) a jedna věta „z toho plyne očekávání: …“.
   - Pozorování ze sondy se zapisuje zvlášť.
@@ -92,12 +100,14 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 - **Co metoda neprokáže:**
   - technickou správnost systému;
   - rozšíření názoru mezi obsluhou (jeden účastník);
-  - že by navržená úprava problém skutečně odstranila.
+  - že by navržená úprava problém skutečně odstranila;
+  - že zpoždění do 60 s v provozu vyhovuje (B6 zjišťuje očekávání, účastník expiraci nepozoruje).
 
 | Otázka / sonda | Doslovný výrok | Plynoucí očekávání | Readback (jen sonda) |
 |---|---|---|---|
 | B1–B5 | nezjištěno | nezjištěno | — |
 | Sonda | nezjištěno | nezjištěno | NOT RUN |
+| B6 (po sondě) | nezjištěno | nezjištěno | — |
 
 ## C — Scénářové akceptační posouzení
 
@@ -158,7 +168,8 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
   - dlouhodobá spolehlivost a výkon;
   - skutečný tlak provozu;
   - reálné platby — systém jen eviduje stav „zaplaceno“;
-  - že se termín schválení (30 min) projeví u žádosti, protože pilot pracuje s termíny za dva měsíce.
+  - že se termín schválení (30 min) projeví u žádosti, protože pilot pracuje s termíny za dva měsíce
+    (očekávání obsluhy zjišťuje otázka B6).
 
 | Krok | Pozorování | Nápověda | Readback | Interpretace |
 |---|---|---|---|---|
@@ -175,12 +186,16 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 - [x] Účastnické podklady neobsahují skrytý správný postup ani oracle. Karty jsou v samostatném
   souboru a nezmiňují tlačítka **Potvrdit** ani **Schválit**.
 - [x] Interní očekávání jsou stanovena předem; při tvrzeném dokončení máme readback
-  (`npm run validation:readback`).
-- [x] Aplikaci a data lze bezpečně připravit: `npm run validation:env`, kontrola `--smoke`
-  23. 11. 2026 prošla. Vývojová DB ani testy se nepoužívají.
+  (`npm run validation:readback`). Chyba nalezená 30. 11. 2026 (readback padal, když `validation:env`
+  běželo) je opravená. Technicky ověřeno přes API ve stavech po krocích 1–4 pilotu D, včetně objednávky
+  PAID; readback pokaždé exit 0 a aplikace běžela dál. Nejde o výsledek validace s účastníkem.
+- [x] Aplikaci a data lze bezpečně připravit: `npm run validation:env`, rozšířená kontrola `--smoke`
+  30. 11. 2026 prošla (Windows). Vývojová DB ani testy se nepoužívají.
 - [x] Jsou uvedeny limity všech čtyř metod a účastníka.
-- [ ] Plán je uložen pod identifikovatelnou verzí/commitem — doplnit commit po sloučení PR `c09`.
+- [ ] Plán je uložen pod identifikovatelnou verzí/commitem — po review a zelené CI vytvořit
+  tag `c11-rc1` a doplnit commit do *Společných informací*.
 - [x] **Skutečné výsledky jsou prázdné (`NOT RUN`).**
-- [ ] Tým plán prošel (Jarda, Honza): zkontrolovat nevodící formulace otázek a role moderátor × zapisovatel.
+- [ ] Tým plán prošel (Jarda, Honza): zkontrolovat nevodící formulace otázek včetně nové B6
+  a role moderátor × zapisovatel.
 
 **Metoda/metody, které se opravdu provedou na C12:** upřesní cvičící později.
