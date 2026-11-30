@@ -795,7 +795,7 @@ B2 PENDING_APPROVAL R1 `[11:00Z, 12:00Z)`. B1 i B2 vznikají skutečným API (Cr
 | Dotčená tvrzení a nová AC | BR-06 / OP-05 (spec): čtení smí vrátit `approvalOverdue`; nový příklad **V-05.10**. AC-01…AC-05 z karty změny. Beze změny: BR-02, R-16, ADR-03, ADR-04, stavový model. |
 | Změněno | `src/http/app.ts` (`createApp(prisma, clock = systemClock)`, pole `approvalOverdue` přes `rules.ts::isApprovalExpired`), `public/app.js` + `styles.css` (počítadlo, štítek „Po termínu schválení“, bez **Schválit**), `specification.md` BR-06/OP-05, poznámka k ADR-04, README API, `frontend.md`, `.github/workflows/ci.yml`. |
 | N/A (se zdůvodněním) | Schéma DB a migrace — příznak se počítá, neukládá. Stavový diagram — žádný nový stav ani přechod. Availability (OP-02) — PENDING ani EXPIRED stůl neblokuje. Konfigurace — lhůta 30 min zůstává konstantou. |
-| Peer review | **PASS** — code review PR `c09` → `main` provedl **Jaroslav Petera, 29. 11. 2026: v pořádku**, bez požadovaných změn (zapsáno s AI na jeho pokyn). Otevřené body ke kritice zůstávají jako známá omezení: (1) příznak vs. EXPIRED v DB — rozhoduje peer review C08 v kartě změny; (2) **Zrušit** v UI používá hodiny prohlížeče (BR-03, mimo rozsah CR). |
+| Peer review | **PASS** — code review změn z větve `c09` po sloučení do `main` (`9155280`, 23. 11., bez PR na GitHubu) provedl **Jaroslav Petera, 29. 11. 2026: v pořádku**, bez požadovaných změn (zapsáno s AI na jeho pokyn). Otevřené body ke kritice zůstávají jako známá omezení: (1) příznak vs. EXPIRED v DB — rozhoduje peer review C08 v kartě změny; (2) **Zrušit** v UI používá hodiny prohlížeče (BR-03, mimo rozsah CR). |
 
 ### Testy (expected stanovené v C08 před implementací)
 
@@ -825,7 +825,7 @@ nová izolovaná DB). Uložený stav čte druhé spojení (`oracle = new PrismaC
 | Runtime | lokálně Node.js 24.14.0 / Windows 11; CI Node.js 24.22.3 / Ubuntu 24.04; PostgreSQL 16.14 (embedded-postgres 16.14.0-beta.17) |
 | Schéma / migrace | `prisma/schema.prisma` blob `5a7f4f9b2383…`; jediná migrace `20261011153000_postgresql_init` (blob `ae215bfdb904…`) — **beze změny od C03**, žádná nová migrace |
 | Ne-tajná konfigurace | `.env.example`: `DATABASE_URL` (lokální výchozí DB), `PORT=3000`. Testy si tvoří vlastní DB s náhodným heslem, `.env` nepoužívají. |
-| CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) při push na `main`/`c*` a při PR: `npm ci` → `npm test`; `npm ci` → `playwright install` → `npm run test:frontend`. Běh [45185464459](https://github.com/jaroslavpetera/swi_project/actions/runs/45185464459) nad `d490daf`: **oba joby success**, 153/153 + 9/9 kontrol prohlížeče, artefakty s reporty. Běh nad `c09-rc1` proběhne s PR. |
+| CI | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) při push na `main`/`c*` a při PR: `npm ci` → `npm test`; `npm ci` → `playwright install` → `npm run test:frontend`. Běh [45185464459](https://github.com/jaroslavpetera/swi_project/actions/runs/45185464459) nad `d490daf`: **oba joby success**, 153/153 + 9/9 kontrol prohlížeče, artefakty s reporty. PR nevznikl. Samostatný běh nad `c09-rc1` není; zelené jsou běhy nad `e551266` (45187165861) a po sloučení nad `9155280` (45188917450). |
 | Rollback | revert commitů `d490daf`…`a3da8be`; bez migrace, nic se neukládá → vrácení neovlivní data. Klient, který začal číst `approvalOverdue`, po revertu pole nedostane (UI pak zobrazí stav jako před C09). |
 
 ### Reprodukce na čistém checkoutu
@@ -845,8 +845,8 @@ Navrhovaná úroveň zůstává LOW (2); potvrdí vlastník Honza.
 **Aktualizace 29. 11. 2026:** trigger R-05 nastal — peer review C08 (Jaroslav Petera) požaduje fyzický stav EXPIRED
 v DB. Odezva ACCEPT už neplatí; navrženo **REDUCE** přes variantu C (nový CR). Úroveň přehodnotí vlastník Honza
 (L teď 3 — požadavek je potvrzený).
-**Aktualizace 29. 11. 2026 (CR-C11-01):** REDUCE provedeno: EXPIRED se ukládá nejpozději jeden interval workeru
-(60 s) po termínu. Zbytkové riziko je LOW. Potvrdí vlastník Honza.
+**Aktualizace 29. 11. 2026 (CR-C11-01):** REDUCE provedeno: EXPIRED se běžně ukládá do jednoho intervalu workeru
+(60 s) po termínu, není to pevný limit. Zbytkové riziko je LOW. Potvrdí vlastník Honza.
 
 ### Rozhodnutí o release candidate
 
@@ -854,7 +854,7 @@ v DB. Odezva ACCEPT už neplatí; navrženo **REDUCE** přes variantu C (nový C
 Podmínky pro změnu na **READY**:
 
 1. ~~peer review rozhodnutí C08 zapsané v kartě změny~~ — **zapsáno** (Jaroslav Petera, 29. 11. 2026): výsledek je **ne** — obsluha potřebuje EXPIRED v DB → HOLD;
-2. ~~code review PR `c09` → `main` od Jardy nebo Honzy~~ — **splněno** (Jaroslav Petera, 29. 11. 2026, OK);
+2. ~~code review změn z větve `c09` od Jardy nebo Honzy~~ — **splněno** po sloučení, bez PR (Jaroslav Petera, 29. 11. 2026, OK);
 3. čistý checkout a `npm test` jiným členem týmu (řádek výše).
 
 **Rozhodnutí o kandidátovi (Jaroslav Petera, 29. 11. 2026, zapsáno s AI):** opravu zastavení procesu
@@ -873,8 +873,8 @@ jen neúplné vůči potřebě obsluhy; revert se nedělá.
 ([evidence](#c11--cr-c11-01-aktivní-expirace-varianta-c)). Nový kandidát bude **`c11-rc1`**. Nahrazuje plánovaný
 `c09-rc2` a obsahuje opravu zastavení procesu i CR-C11-01. Stav: **CONDITIONAL**. Podmínky pro READY:
 
-1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí);
-2. code review commitu s CR-C11-01 (jiný člen než autor commitu);
+1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **proběhlo, schváleno s výhradou** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), zbývá nález 2;
+2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **proběhlo, schválení je podmíněné** opravou nálezu 1 (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
 3. zelená CI nad commitem s tagem `c11-rc1`;
 4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu.
 
@@ -948,7 +948,8 @@ Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obslu
 > Připraveno s AI na pokyn Jaroslava Petery 29. 11. 2026. Všechny běhy proběhly skutečně na WSL2 (Linux 6.6),
 > Node.js 24.14.0, PostgreSQL 16.14 (embedded), nad `9155280` + necommitnutými změnami CR-C11-01.
 > Karta změny: [CR-C11-01](intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c).
-> **Peer review karty a code review zatím chybí** (BLOCKED, ne PASS).
+> **Peer review karty a code review `32780a0` proběhly** — společně Jarda, Michal a Honza, 30. 11. 2026
+> ([závěry](#závěry-týmového-review-cr-c11-01)). Karta je schválená s výhradou, code review až po opravě nálezu 1, proto zde zatím není PASS.
 
 **Pořadí:** testy (oracle z karty) byly napsány před kódem. Před implementací selhaly: unit testy 9× FAIL
 (`decideExpire is not a function`), test plánovače neměl modul. Pak přišla implementace a testy prošly bez úprav
@@ -986,6 +987,35 @@ oracle.
 
 **Release:** viz [rozhodnutí o RC](#rozhodnutí-o-release-candidate). Nový kandidát bude obsahovat CR-C11-01 i opravu
 zastavení procesu. Při nasazení se existující propadlé PENDING_APPROVAL při prvním běhu změní na EXPIRED.
+
+### Závěry týmového review CR-C11-01
+
+> Závěry přijali společně Jarda, Michal a Honza 30. 11. 2026. Code review se týká commitu `32780a0`.
+> Nálezy 1–3 zatím **nejsou opravené**, release proto zůstává CONDITIONAL.
+
+| Bod | Závěr týmu | Stav |
+|---|---|---|
+| Karta: stačí uložit EXPIRED až do 60 s po termínu? | Ano pro běžný provoz: Approve po termínu odmítne server hned (410) a přehled do uložení vrací `approvalOverdue`. Text „nejpozději jeden interval“ upřesnit, viz nález 2. | přijato, text čeká na úpravu |
+| Karta: vadí, že pozdní Reject po běhu workeru vrací 409? | Přijato: EXPIRED je terminální stav. Reject do běhu workeru dál projde, výsledek tedy závisí na okamžiku. Známé chování. | přijato |
+| Karta celkem | Schváleno s výhradou (nález 2). | výhrada otevřená |
+| Code review `32780a0` | Schválit po opravě nálezu 1. V návrhu zámku, čtení stavu pod zámkem ani vlastnictví zápisu (ADR-03) není známá blokující chyba. | **podmíněno opravou nálezu 1** |
+| R-05 | Zbytkové riziko LOW (L=1, I=2) po vypořádání nálezů 2 a 3. | odsouhlaseno podmíněně; čeká na nálezy 2 a 3 |
+| Plán validace | Bez dalších připomínek. Moderátor a zapisovatel musí být dva různí lidé. | přijato, jména zbývá určit |
+
+**Nálezy a dohodnutý postup:**
+
+1. **Testy neověřují hranici −30:01.** `approvalExpiry.unit.test.ts`, `c11-approval-expiry.test.ts` i starší
+   `c09-approval-overdue.test.ts` používají `termín − 60_000 ms`, tedy −31:00. Karty a evidence přitom
+   uvádějí −30:01 (1 s před termínem). Hranice −30:00 se testuje správně a `now >= deadline` odpovídá BR-06.
+   Opravit: použít `−1_000 ms`, testy znovu spustit a opravit evidenci V-05.10 a V-05.11.
+2. **60 s není pevný limit.** Dlouhý běh další tik přeskočí a po chybě nebo výpadku DB se čeká na další běh.
+   Opravit: psát „běžně do jednoho intervalu“ v kartě, specifikaci, ADR-04 i tady.
+3. **Interval nemá horní mez.** `parseExpiryInterval` přijme i hodnotu nad 2 147 483 647 ms. Node ji v `setInterval`
+   změní na 1 ms (ověřeno na Node 24.21.0), takže by worker běžel téměř nepřetržitě. Opravit: takovou hodnotu
+   odmítnout a přidat test.
+4. **Ukončení čeká na celý běh workeru.** `stop()` čeká na všechny kandidáty a HTTP server se zavře až potom,
+   takže do té doby přijímá požadavky. Při mnoha žádostech nebo čekání na zámek to může trvat dlouho.
+   Tým to pro rozsah projektu přijímá jako známé omezení.
 
 ## C11 — Plán validace
 

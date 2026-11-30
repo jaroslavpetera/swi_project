@@ -1,7 +1,7 @@
 # C11 — Plán validace (interní protokol týmu)
 
 > Připraveno s AI na pokyn Michala 23. 11. 2026 podle šablony `VALIDATION_PLAN_TEMPLATE_CZ.md`.
-> Aktualizováno s AI 30. 11. 2026: verze, readback za běhu, otázka B6 k expiraci, pilot D zkrácen jen na vytvoření rezervace. **Tým změny ještě neprošel.**
+> Aktualizováno s AI 30. 11. 2026: verze, readback za běhu, otázka B6 k expiraci, pilot D zkrácen jen na vytvoření rezervace. **Kontrola plánu týmem proběhla** (společně Jarda, Michal a Honza, 30. 11. 2026).
 > **Interní dokument — účastník ho nedostane.** Účastník dostává jen [karty](c11-participant-cards.md).
 > V C11 vznikají podklady, ne výsledky: všechny kolonky výsledků jsou `NOT RUN` až do C12.
 > Kterou metodu (nebo kombinaci) provedeme v C12, upřesní cvičící.
@@ -177,10 +177,10 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 - [x] Aplikaci a data lze bezpečně připravit: `npm run validation:env`, rozšířená kontrola `--smoke`
   30. 11. 2026 prošla (Windows). Vývojová DB ani testy se nepoužívají.
 - [x] Jsou uvedeny limity všech čtyř metod a účastníka.
-- [ ] Plán je uložen pod identifikovatelnou verzí/commitem — po review a zelené CI vytvořit
+- [ ] Plán je uložen pod identifikovatelnou verzí/commitem — po zelené CI nad finálním commitem vytvořit
   tag `c11-rc1` a doplnit commit do *Společných informací*.
 - [x] **Skutečné výsledky jsou prázdné (`NOT RUN`).**
-- [ ] Tým plán prošel (Jarda, Honza): zkontrolovat nevodící formulace otázek včetně nové B6
-  a role moderátor × zapisovatel.
+- [x] Tým plán prošel: společně Jarda, Michal a Honza, 30. 11. 2026, bez dalších připomínek.
+  Moderátor a zapisovatel budou dva různí lidé; **jména určit před C12**.
 
 **Metoda/metody, které se opravdu provedou na C12:** upřesní cvičící později.

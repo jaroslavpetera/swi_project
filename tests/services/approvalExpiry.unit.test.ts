@@ -15,7 +15,7 @@ const startsAt = new Date("2027-06-01T18:00:00Z");
 const endsAt = new Date("2027-06-01T20:00:00Z");
 // BR-06: termín = startsAt − 30 min.
 const deadline = new Date("2027-06-01T17:30:00Z");
-const justBefore = new Date(deadline.getTime() - 60_000); // − 30:01
+const justBefore = new Date(deadline.getTime() - 1_000); // − 30:01
 
 let store: InMemoryReservationStore;
 let clock: TestClock;

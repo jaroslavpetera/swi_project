@@ -60,7 +60,7 @@ describe("V-05.11 / CR-C11-01 — EXPIRED se uloží bez pokusu o Approve", () =
   it("AC-C1/AC-C2: −30:01 zůstane PENDING_APPROVAL, −30:00 uloží EXPIRED; pak Approve 409, stůl volný", async () => {
     const { resourceId, id } = await pending();
 
-    currentTime = at(-60_000);
+    currentTime = at(-1_000);
     expect((await service.expireOverdueApprovals({ resourceId })).expired).toEqual([]);
     expect(await stored(id)).toBe("PENDING_APPROVAL");
 
@@ -115,7 +115,7 @@ describe("V-05.11 / CR-C11-01 — EXPIRED se uloží bez pokusu o Approve", () =
   });
 
   it("AC-C1: před termínem worker nic nemění a Approve uloží CONFIRMED", async () => {
-    currentTime = at(-60_000);
+    currentTime = at(-1_000);
     const { resourceId, id } = await pending();
     const [sweep, approve] = await Promise.all([
       service.expireOverdueApprovals({ resourceId }),

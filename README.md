@@ -133,8 +133,8 @@ Specifikace v0.2 je schválená baseline (křížové review a schválení Jarda
 uložený stav nemění (C09, CR-C08-01).
 
 Čekající žádosti po termínu schválení (BR-06) přepne na `EXPIRED` worker uvnitř aplikace (CR-C11-01),
-nejpozději jeden interval po termínu. Interval nastavuje proměnná prostředí `APPROVAL_EXPIRY_INTERVAL_MS`
-(výchozí `60000`, `0` worker vypne). Každá expirace zapíše do logu řádek `approvals_expired`.
+běžně do jednoho intervalu po termínu (při dlouhém běhu, chybě nebo výpadku později). Interval nastavuje proměnná prostředí `APPROVAL_EXPIRY_INTERVAL_MS`
+(výchozí `60000`, `0` worker vypne, nejvýš `2147483647`; vyšší hodnotu aplikace při startu odmítne). Každá expirace zapíše do logu řádek `approvals_expired`.
 
 Časy (`startsAt`, `endsAt`, `start`, `end`) musí být ISO 8601 s časovou zónou (`Z` nebo
 `±hh:mm`), jinak API vrátí 400 (BR-01, oprava nálezu C06 F2).

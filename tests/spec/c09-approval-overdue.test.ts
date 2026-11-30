@@ -72,7 +72,7 @@ afterAll(async () => {
 describe("V-05.10 / CR-C08-01 — příznak approvalOverdue v přehledu stolu", () => {
   it("AC-01: v startsAt − 30:01 není po termínu a Approve uspěje (200, uloženo CONFIRMED)", async () => {
     const { resourceId, id } = await fixture();
-    currentTime = at(-60_000);
+    currentTime = at(-1_000);
 
     const rows = await overview(resourceId);
     expect(rows).toHaveLength(1);

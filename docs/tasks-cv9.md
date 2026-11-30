@@ -1,7 +1,7 @@
 # C09–C11 — implementace změny a CI, provoz a logy, plán validace
 
 Zadání z LMS: *C09 — Configuration Management*, *C10 — Operations*, *C11 — User Validation*.
-Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, PR do `main`.
+Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, sloučeno do `main` 23. 11. (`9155280`) bez PR.
 
 | Cvičení | Výstup | Kde | Stav |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, PR do `ma
 
 1. **Peer review rozhodnutí C08** — Jarda nebo Honza zapíše jméno, datum a závěr do řádku *Peer reviewer*
    v [kartě CR-C08-01](intent-and-change.md#c08--cr-c08-01--controlled-change-card).
-2. **Code review PR `c09` → `main`** — jiný člen než Michal. Zkontrolovat diff proti AC-01…AC-05, chybové cesty,
+2. **Code review změn z větve `c09`** (sloučeno bez PR) — jiný člen než Michal. Zkontrolovat diff proti AC-01…AC-05, chybové cesty,
    čistotu čtení (R-16). Výsledek zapsat do řádku *Peer review* v [C09 evidenci](evidence-and-evolution.md#c09--integration-ci-and-release-record).
 3. **Čistý checkout jiným členem:**
 
@@ -40,12 +40,12 @@ Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, PR do `ma
 | Bod | Co proběhlo | Zbývá |
 |---|---|---|
 | 1 | **hotovo** — peer review C08: Jaroslav Petera. Závěr: obsluha potřebuje EXPIRED v DB → A nestačí ([karta](intent-and-change.md#c08--cr-c08-01--controlled-change-card)) | — |
-| 2 | **hotovo** — code review PR `c09` → `main`: Jaroslav Petera, OK | — |
+| 2 | **hotovo** — code review změn z větve `c09` po sloučení (bez PR): Jaroslav Petera, OK | — |
 | 3 | čistý klon `c09-rc1` na WSL2 spuštěný AI: `npm ci`, `npm test` 155/155, `npm run dev` + UI OK | reprodukce **členem týmu**, nově nad `c11-rc1` |
-| 4 | HOLD po peer review C08 → varianta C implementována → **CONDITIONAL**, kandidát `c11-rc1` ([rozhodnutí](evidence-and-evolution.md#rozhodnutí-o-release-candidate)) | podmínky 1–4 v rozhodnutí |
-| 5 | `--smoke` znovu prošel (5 hostů, 4 stoly, 3 rezervace, exit 0) | lidské projití plánu a karet |
+| 4 | HOLD po peer review C08 → varianta C implementována → **CONDITIONAL**, kandidát `c11-rc1` ([rozhodnutí](evidence-and-evolution.md#rozhodnutí-o-release-candidate)) | review proběhla a závěry jsou zapsané (30. 11. 2026); zbývá vypořádat nálezy 1–3 a podmínky 3–4 (CI nad tagem, čistý checkout) |
+| 5 | `--smoke` znovu prošel (5 hostů, 4 stoly, 3 rezervace, exit 0) | kontrola plánu **proběhla** (společně Jarda, Michal a Honza, 30. 11. 2026); určit jména moderátora a zapisovatele |
 | 6 | na Linuxu ověřeno; nalezena a opravena chyba (`shutdown_complete` chyběl pod `npm run start`) | Ctrl+C na **Windows** |
-| CR-C11-01 | karta, spec, diagram, ADR-04, testy před kódem, implementace workeru; `npm test` 176/176, SQLite 174 + 2 skipped, frontend PASS, C10 S1–S4 PASS se workerem (po opravě poolu) ([evidence](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c)) | peer review karty (Michal/Honza), code review, commit → CI → tag `c11-rc1` |
+| CR-C11-01 | karta, spec, diagram, ADR-04, testy před kódem, implementace workeru; `npm test` 176/176, SQLite 174 + 2 skipped, frontend PASS, C10 S1–S4 PASS se workerem (po opravě poolu) ([evidence](evidence-and-evolution.md#c11--cr-c11-01-aktivní-expirace-varianta-c)) | peer review karty a code review `32780a0` **proběhly** (společně Jarda, Michal a Honza, 30. 11. 2026); schválení je podmíněné; zbývá vypořádat nálezy 1–3 a vytvořit tag `c11-rc1` |
 
 ## Jak to vysvětlit na cvičení (po minutě)
 

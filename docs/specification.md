@@ -4,7 +4,7 @@
 
 Updated 22 September 2026 by Codex under the instruction to complete issue #9.
 Last change: 29 November 2026 (CR-C11-01) — active expiry: R-16, BR-06, OP-05, state table, example V-05.11
-(option C of CR-C08-01 after peer review; awaiting team review). Previous: 23 November 2026 (C09) — BR-06 derived
+(option C of CR-C08-01 after peer review; team review 30 November 2026: card approved with a reservation, code review conditional on fixes). Previous: 23 November 2026 (C09) — BR-06 derived
 `approvalOverdue` flag on reads and example V-05.10 (CR-C08-01, option A). Earlier: 29 October 2026 (C07) — BR-01 offset and V-01.6/7.
 Authoritative behaviour is defined here; earlier drafts remain in Git.
 Prior analysis: [completion impact](c02-completion-impact.md).
@@ -93,7 +93,8 @@ persists EXPIRED and returns 410. Without that attempt the **expiry worker**
 (Reservation Lifecycle, every `APPROVAL_EXPIRY_INTERVAL_MS`, default 60 s; 0 disables it)
 persists EXPIRED for every PENDING_APPROVAL past the deadline, under the same Resource lock
 and the same rule as Approve (CR-C11-01). Until it runs, the stored state may remain
-PENDING_APPROVAL for at most one interval; reads and availability never change it.
+PENDING_APPROVAL, normally for up to one interval (longer after a long run, an error or a
+database outage; not a hard limit); reads and availability never change it.
 Reject may still produce REJECTED after the deadline, and Cancel may produce CANCELLED
 under BR-03, until EXPIRED is stored; whichever commits first under the Resource lock wins.
 Neither Reject nor Cancel detects expiry. Once EXPIRED is stored, Approve/Reject/Cancel return 409.

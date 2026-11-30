@@ -199,7 +199,7 @@ Bez něj zůstává propadlá žádost v DB jako PENDING_APPROVAL natrvalo. Opo�
 jako REJECTED (V-05.7).
 
 **New intended behavior, scope, out of scope:** Reservation Lifecycle sám uloží EXPIRED každé PENDING_APPROVAL,
-které uplynul termín BR-06, nejpozději jeden interval workeru po termínu. To platí bez akce uživatele, i po
+které uplynul termín BR-06, běžně do jednoho intervalu workeru po termínu (není to pevný limit, po chybě nebo výpadku DB později). To platí bez akce uživatele, i po
 restartu (první běh hned po startu). *Mimo rozsah:* notifikace hosta (R-15), změna 30minutové lhůty,
 expirace jiných stavů (DRAFT po BR-04, CONFIRMED po konci), oprávnění (R-7), samostatný monitoring.
 
@@ -228,7 +228,7 @@ expirace jiných stavů (DRAFT po BR-04, CONFIRMED po konci), oprávnění (R-7)
 | Data / schéma / migrace | **NO IMPACT** na schéma. **CHECK** data — existující propadlé PENDING_APPROVAL se při prvním běhu po nasazení změní na EXPIRED (jednorázový dohnaný zápis). | Uvést v release; rollback je nevrátí (viz níže). |
 | API | **NO IMPACT** na kontrakt — žádný nový endpoint ani pole. Změní se jen to, kdy Reject po termínu vrací 409. | V-05.11, V-05.7 v testu bez workeru. |
 | Frontend | **NO IMPACT** — stav EXPIRED už UI zobrazuje („Vypršená“). Štítek `approvalOverdue` zůstává pro okno do běhu workeru. | `npm run test:frontend`. |
-| Konfigurace | **CHANGE** — `APPROVAL_EXPIRY_INTERVAL_MS` (výchozí 60 000, `0` = vypnuto). | README. |
+| Konfigurace | **CHANGE** — `APPROVAL_EXPIRY_INTERVAL_MS` (výchozí 60 000, `0` = vypnuto, nejvýš 2 147 483 647). | README. |
 | Provoz | **CHECK** — nový periodický proces v aplikaci; další spojení do DB; log. | C10 situace S1–S4 znovu se zapnutým workerem. |
 | Rizika | **CHANGE** — R-05 ošetřeno (REDUCE). Nové riziko: víc instancí = víc běhů (bezpečné díky zámku, jen zbytečná práce). | Registr R-05. |
 
@@ -245,8 +245,11 @@ expirace jiných stavů (DRAFT po BR-04, CONFIRMED po konci), oprávnění (R-7)
 zapsáno s AI). C2 a B jsou zamítnuty kvůli porušení ADR-03, resp. R-16. C3 je zamítnuta kvůli provozní ceně
 bez přínosu pro AC.
 
-**Peer reviewer and challenged assumption:** *doplní Michal nebo Honza (jméno, datum, závěr)* — ne autor
-rozhodnutí. Ke kritice: (1) stačí zpoždění až 60 s, nebo musí být EXPIRED v DB přesně v termínu? (2) Je
+**Peer reviewer and challenged assumption:** **peer review karty proběhlo** —
+společně Jarda, Michal a Honza, 30. 11. 2026. Autorem rozhodnutí je Jarda,
+nezávislými účastníky review Michal a Honza. **Závěr: schváleno s výhradou.**
+Zpoždění kolem 60 s i 409 u pozdního Reject tým přijal; zbývá upřesnit, že jeden interval není pevný limit (nález 2).
+Podrobně: [závěry týmového review](evidence-and-evolution.md#závěry-týmového-review-cr-c11-01). Ke kritice: (1) stačí zpoždění až 60 s, nebo musí být EXPIRED v DB přesně v termínu? (2) Je
 přijatelné, že opožděný Reject po běhu workeru vrací 409 místo REJECTED?
 
 **Rollback:** revert commitu s CR-C11-01, nebo bez nasazení kódu `APPROVAL_EXPIRY_INTERVAL_MS=0` (worker vypnutý,

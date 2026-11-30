@@ -96,4 +96,9 @@ describe("parseExpiryInterval (APPROVAL_EXPIRY_INTERVAL_MS)", () => {
     expect(() => parseExpiryInterval("abc")).toThrow();
     expect(() => parseExpiryInterval("1.5")).toThrow();
   });
+
+  it("horní mez časovače 2 147 483 647 ms projde, vyšší hodnota se odmítne (Node by ji změnil na 1 ms)", () => {
+    expect(parseExpiryInterval("2147483647")).toBe(2_147_483_647);
+    expect(() => parseExpiryInterval("2147483648")).toThrow(/2147483647/);
+  });
 });

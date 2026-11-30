@@ -58,8 +58,8 @@ Guardy 1:1 s implementací (`src/domain/rules.ts`, `src/services/reservationServ
 
 Upřesnění v0.2 (22. 9. 2026): Reject nemá deadline guard; může ukončit i opožděnou
 čekající žádost. Čtení a Availability nemění stav a nevyvolávají EXPIRED.
-*Doplněk 29. 11. 2026 (CR-C11-01):* EXPIRED vzniká i bez Approve — worker Lifecycle ho uloží nejpozději
-jeden interval po termínu. Opožděný Reject tedy uspěje jen do té doby; pak vrací 409. Cancel na
+*Doplněk 29. 11. 2026 (CR-C11-01):* EXPIRED vzniká i bez Approve — worker Lifecycle ho běžně uloží do
+jednoho intervalu po termínu (není to pevný limit). Opožděný Reject tedy uspěje jen do uložení; pak vrací 409. Cancel na
 CANCELLED je úspěšný no-op i po začátku. CONFIRMED nemá automatický přechod po konci
 intervalu; COMPLETED není v rozsahu. Každý skutečný přechod ověřuje očekávaný stav
 při zápisu; ztracený souběh vrací 409 bez přepsání vítěze. Diagram zobrazuje pouze

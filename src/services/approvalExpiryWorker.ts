@@ -7,15 +7,21 @@ import { describeError, logEvent } from "../logging.js";
 import type { ExpirySweepResult } from "./reservationService.js";
 
 export const DEFAULT_EXPIRY_INTERVAL_MS = 60_000;
+// Horní mez setInterval v Node (32bitové číslo se znaménkem); vyšší hodnotu by Node změnil na 1 ms.
+export const MAX_EXPIRY_INTERVAL_MS = 2_147_483_647;
 
-// APPROVAL_EXPIRY_INTERVAL_MS: celé číslo ≥ 0 v ms; prázdné = výchozí 60 s, 0 = worker vypnutý
+// APPROVAL_EXPIRY_INTERVAL_MS: celé číslo 0 až MAX_EXPIRY_INTERVAL_MS v ms; prázdné = výchozí 60 s, 0 = worker vypnutý
 // (pak platí jen detekce při Approve jako před CR-C11-01).
 export function parseExpiryInterval(value: string | undefined): number {
   if (value === undefined || value.trim() === "") return DEFAULT_EXPIRY_INTERVAL_MS;
   if (!/^\d+$/.test(value.trim())) {
     throw new Error(`APPROVAL_EXPIRY_INTERVAL_MS must be a non-negative integer (ms), got "${value}"`);
   }
-  return Number(value.trim());
+  const intervalMs = Number(value.trim());
+  if (intervalMs > MAX_EXPIRY_INTERVAL_MS) {
+    throw new Error(`APPROVAL_EXPIRY_INTERVAL_MS must be at most ${MAX_EXPIRY_INTERVAL_MS} ms, got "${value}"`);
+  }
+  return intervalMs;
 }
 
 export class ApprovalExpiryWorker {
