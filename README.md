@@ -21,6 +21,7 @@ Předobjednávka před začátkem rezervace ani skutečné platby zatím v rozsa
 
 | Dokument | Co v něm najdete |
 |---|---|
+| [**SUBMISSION.md**](SUBMISSION.md) | Závěrečné odevzdání: stav produktu, deklarovaná funkce Confirm Reservation a index výstupů C01–C12. ZIP: `npm run submission:zip`. |
 | [Specifikace](docs/specification.md) | Schválená baseline v0.2 (26. 10. 2026): požadavky, operace, pravidla a odkazy na diagramy. |
 | [Architektura a rozhodnutí](docs/architecture-and-decisions.md) | Tech stack, PostgreSQL, ADR-03/04, drivery a historické AS-IS mapování Confirm Reservation. |
 | [C05 Detailed Design](docs/architecture-and-decisions.md#c05-detailed-design) a [evidence](docs/evidence-and-evolution.md#c05-dd-verification-evidence) | Detailní návrh Reservation Lifecycle (Confirm/Approve), testy odvozené z DD a porovnání s kódem; [checklist](docs/tasks-cv5.md). |

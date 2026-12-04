@@ -1047,3 +1047,70 @@ Interní protokol čtyř metod (A pozorované úlohy, B rozhovor a sonda, C scé
 D krátký pilot: vytvoření rezervace) je v [`c11-validation-plan.md`](c11-validation-plan.md). Karty pro účastníka jsou zvlášť
 v [`c11-participant-cards.md`](c11-participant-cards.md). Prostředí s testovacími daty: `npm run validation:env`,
 nezávislý readback: `npm run validation:readback`. Výsledky jsou do C12 `NOT RUN`.
+
+## C12 — Provedení validace
+
+> Připraveno s AI na pokyn Michala 4. 12. 2026 podle zadání *C12 — User Validation Execution*.
+> **Experiment zatím neproběhl.** Všechny výsledky jsou `NOT RUN`, dokud ho tým skutečně neprovede s člověkem
+> mimo tým. Nic z toho nesmí být vyplněno odhadem. Termín: před odevzdáním v LMS (9. 12. 2026 00:00).
+
+### Metoda a otázka
+
+| Položka | Záznam |
+|---|---|
+| Vybraná metoda | **A — pozorované úlohy A1 + A2** ([protokol](c11-validation-plan.md#a--pozorované-uživatelské-úlohy)), na konci otázka **B6** ([protokol B](c11-validation-plan.md#b--strukturovaný-rozhovor-a-použití)). Podklady pro B, C a D zůstávají v plánu C11. |
+| Validační otázka | Dokáže obsluha, která aplikaci nezná, bez technické nápovědy zajistit stůl **závazně** (CONFIRMED), zrušit existující rezervaci a správně poznat, kdy je hotovo? |
+| Proč tato metoda | A1 přímo prochází **deklarovanou dokončenou funkci Confirm Reservation** (OP-03, BR-02, viz `SUBMISSION.md`) — včetně obsazeného stolu, tedy alternativní cesty. A2 pokrývá Cancel (OP-04). Výsledek se dá ověřit readbackem stavu, ne názorem. Riziko, které zkoumáme: uživatel skončí u stavu **Rozpracovaná** (DRAFT) a považuje rezervaci za hotovou. B6 je levné doplnění k otevřené nejistotě CR-C11-01 (expirace), bez vlivu na A. |
+| Proč ne jen B / C / D | B dává očekávání, ne doklad o použití. C se překrývá s A (C1 ≈ A1), ale přidává posouzení vhodnosti. D (salonek) testuje schvalovací větev, ne hlavní cíl. Pokud zbude čas a účastník souhlasí, lze přidat **C1 posouzení** — zapsat jako samostatný řádek. |
+| Verze | tag **`c11-rc1`** (`55e38b0`). Před startem zapsat výstup `git rev-parse HEAD` a ověřit, že `git status` je čistý. |
+
+### Postup v den testu (checklist moderátora)
+
+1. **Role:** moderátor = ______, zapisovatel = ______ (dva různí lidé z týmu). Účastník: člověk mimo tým, který
+   aplikaci neviděl. Označení v evidenci jen **P1** (případně P2…).
+2. **Souhlas** (přečíst nahlas a zapsat „ano“): „Testujeme aplikaci, ne vás. Zapisujeme jen, co děláte a říkáte,
+   bez jména a bez nahrávání obrazovky. Kdykoli můžete skončit.“
+3. **Příprava:** `git checkout c11-rc1` → `npm ci` → `node scripts/validation-env.mjs --smoke` (musí skončit exit 0)
+   → `npm run validation:env` (aplikace na `http://localhost:3001`). Druhý terminál pro readback mimo dohled účastníka.
+4. **Úvod** z [karet](c11-participant-cards.md#úvod-pro-všechny-metody-přečte-moderátor-nahlas), pak **Karta A1**.
+   Zapisovatel měří čas a zapisuje akce, zaváhání, pomoc (úroveň 0–3) a **doslovná slova** u „hotovo“.
+5. Po „hotovo“: `npm run validation:readback` → zapsat řádek Petra Malého. Účastníkovi výsledek neříkat.
+6. **Karta A2** (bez resetu — úlohy jsou nezávislé). Po „hotovo“ readback + „Je tu volno?“ pro Stůl 1 v so 16. 1. 2027 19:00–21:00.
+7. Otázka **B6** (doslova podle plánu). Zapsat jen očekávání.
+8. Ctrl+C. Zapsat odchylky od protokolu (pokud nějaké byly, **i proč**).
+
+**Odchylky od protokolu C11 stanovené před provedením:** provádí se jen A + B6, ne všechny čtyři metody (zadání C12
+vyžaduje nejméně jednu). Jiné odchylky: ______ (zapsat před startem, nebo „žádné“).
+
+### Provedení
+
+| Položka | Záznam |
+|---|---|
+| Datum a čas | NOT RUN |
+| Testovaný commit / tag | NOT RUN (očekávaně `c11-rc1` = `55e38b0`) |
+| Účastník a role | NOT RUN (P1, proxy obsluhy — student / kolega mimo tým) |
+| Moderátor / zapisovatel | NOT RUN |
+| Prostředí | NOT RUN (OS, prohlížeč, `validation:env`) |
+| Souhlas účastníka | NOT RUN |
+
+### Výsledky
+
+| Úloha | Čas | Pozorované akce (pořadí) | Chyby / hlášky | Nápověda (úroveň) | Co účastník řekl u „hotovo“ | Readback (stůl, kapacita, stav) | Kritérium splněno? |
+|---|---|---|---|---|---|---|---|
+| A1 | NOT RUN | | | | | | |
+| A2 | NOT RUN | | | | | | |
+
+| B6 — doslovný výrok | Plynoucí očekávání |
+|---|---|
+| NOT RUN | |
+
+### Zjištění, rozhodnutí, omezení
+
+| Položka | Záznam |
+|---|---|
+| Co fungovalo | NOT RUN |
+| Co nefungovalo | NOT RUN |
+| Které tvrzení to podporuje / zpochybňuje | NOT RUN (sledované tvrzení: „obsluha dokáže sama dovést rezervaci do CONFIRMED“ — `SUBMISSION.md`, deklarovaná funkce) |
+| Rozhodnutí | NOT RUN (ponechat / změnit / dál ověřit — a proč) |
+| Omezení | Jeden proxy účastník v laboratoři, ne skutečný číšník v provozu. Úlohy s termíny v lednu 2027, takže lhůty BR-04/BR-06 se neprojeví. Výsledek neříká nic o souběhu více obsluh (ten ověřují testy V-04R). |
+| Změny aplikace po experimentu | žádné zatím; pokud budou, uvést commit a co zůstalo neověřené |

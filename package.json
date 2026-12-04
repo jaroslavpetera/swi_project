@@ -16,6 +16,7 @@
     "verify:docs": "node scripts/check-docs.mjs",
     "validation:env": "node scripts/validation-env.mjs",
     "validation:readback": "node scripts/validation-env.mjs --readback",
+    "submission:zip": "node scripts/build-submission.mjs",
     "db:import-sqlite": "node scripts/migrate-local-sqlite.mjs",
     "prisma:generate": "node scripts/generate-clients.mjs",
     "prisma:migrate": "prisma migrate dev",

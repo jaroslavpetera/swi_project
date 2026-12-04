@@ -59,3 +59,17 @@ Připraveno s AI na pokyn Michala, 23. 11. 2026. Vše na větvi `c09`, sloučeno
 - **C11:** Čtyři protokoly nad skutečným UI pro roli obsluhy. Klíčová otázka je, zda obsluha pozná, že
   rezervace je hotová až po potvrzení. Karty jsou oddělené od interního plánu. Pravdu o stavu dává
   readback z DB, ne hláška v aplikaci.
+
+## Závěrečné odevzdání (C12) — termín LMS středa 9. 12. 2026 00:00
+
+Připraveno s AI 4. 12. 2026: [`SUBMISSION.md`](../SUBMISSION.md), [C12 postup a formulář](evidence-and-evolution.md#c12--provedení-validace),
+`npm run submission:zip`, export CI [`ci-runs.json`](evidence/ci-runs.json), finální běh testů
+[`final-postgres-tests.json`](evidence/final-postgres-tests.json) (`54c6f30`: 175 prošlo, 2 přeskočené, 0 selhalo).
+
+1. **C12 validace** — najít člověka mimo tým, určit moderátora a zapisovatele a provést úlohy A1 + A2 + otázku B6 podle
+   checklistu. Výsledky, zjištění a rozhodnutí zapsat do C12 a do řádku C12 v `SUBMISSION.md`.
+2. **Čistý checkout `c11-rc1`** členem týmu (podmínka 4 RC) → zapsat; pak RC změnit na READY.
+3. **`SUBMISSION.md`:** doplnit osobní čísla, čas cvičení a po bodech 1–2 aktualizovat oddíl 5.
+4. Vše commitnout a pushnout → `npm run submission:zip` (skript odmítne necommitnuté změny). ID commitu je v komentáři ZIPu.
+5. Jeden člen nahraje `SWI_Hospoda_Devs.zip` do úkolu **Odevzdání projektu** v LMS.
+

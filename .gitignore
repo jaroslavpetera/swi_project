@@ -7,3 +7,4 @@ dist/
 .local/
 *.db-wal
 *.db-shm
+SWI_*.zip
