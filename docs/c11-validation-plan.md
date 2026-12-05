@@ -4,6 +4,8 @@
 > Aktualizováno s AI 30. 11. 2026: verze, readback za běhu, otázka B6 k expiraci, pilot D zkrácen jen na vytvoření rezervace. **Kontrola plánu týmem proběhla** (společně Jarda, Michal a Honza, 30. 11. 2026).
 > **Interní dokument — účastník ho nedostane.** Účastník dostává jen [karty](c11-participant-cards.md).
 > V C11 vznikají podklady, ne výsledky: všechny kolonky výsledků jsou `NOT RUN` až do C12.
+> **Aktualizace 5. 12. 2026:** výsledkové tabulky A–D doplněny po provedení C12; plný záznam je v
+> [C12 — Provedení validace](evidence-and-evolution.md#c12--provedení-validace). Plán a kritéria výše se nezměnily.
 > Kterou metodu (nebo kombinaci) provedeme v C12, upřesní cvičící.
 
 ## Společné informace
@@ -65,8 +67,8 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 
 | Úloha | Čas / pozorované akce | Nápověda | Co si účastník myslí | Skutečný readback | Interpretace |
 |---|---|---|---|---|---|
-| A1 | nezjištěno | nezjištěno | nezjištěno | NOT RUN | až po provedení (C12) |
-| A2 | nezjištěno | nezjištěno | nezjištěno | NOT RUN | až po provedení (C12) |
+| A1 | provedeno 5. 12. 2026 (P1) | žádná | „mám to“ | Petr Malý, Stůl 3, CONFIRMED | splněno — [C12](evidence-and-evolution.md#c12--provedení-validace) |
+| A2 | provedeno 5. 12. 2026 (P1), počáteční hledání rezervace | žádná | „mám to“ | `c11-seed-02` CANCELLED, Stůl 1 volný | splněno — [C12](evidence-and-evolution.md#c12--provedení-validace) |
 
 ## B — Strukturovaný rozhovor a použití
 
@@ -105,9 +107,9 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 
 | Otázka / sonda | Doslovný výrok | Plynoucí očekávání | Readback (jen sonda) |
 |---|---|---|---|
-| B1–B5 | nezjištěno | nezjištěno | — |
-| Sonda | nezjištěno | nezjištěno | NOT RUN |
-| B6 (po sondě) | nezjištěno | nezjištěno | — |
+| B1–B5 | nekladeny (C12 provedlo jen sondu a B6) | — | — |
+| Sonda | „mám to“ | hotovo = potvrzeno | Dvořáková, Stůl 1, CONFIRMED — [C12](evidence-and-evolution.md#c12--provedení-validace) |
+| B6 (po sondě) | P1: neví | žádné vyhraněné | — |
 
 ## C — Scénářové akceptační posouzení
 
@@ -127,8 +129,8 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 
 | Scénář | Provedení (actual) | Readback | Souhlas / námitka / předpoklad |
 |---|---|---|---|
-| C1 | NOT RUN | NOT RUN | nezjištěno |
-| C2 | NOT RUN | NOT RUN | nezjištěno |
+| C1 | provedeno 5. 12. 2026 (P1), bez nápovědy | Petr Malý, Stůl 2 (kap. 4), CONFIRMED, bez překryvu | štítek **Potvrzená** viděl — [C12](evidence-and-evolution.md#c12--provedení-validace) |
+| C2 | provedeno 5. 12. 2026 (P1), bez nápovědy | `c11-seed-01` CANCELLED, Stůl 2 volný (API) | **námitka:** chybí zobrazení rezervací všech stolů; zrušenou rezervaci v přehledu viděl — [C12](evidence-and-evolution.md#c12--provedení-validace) |
 
 ## D — Krátký pilot: vytvoření rezervace
 
@@ -161,8 +163,8 @@ postupu se moderátor zeptá, zda chce účastník pokračovat; když ne, zapí�
 
 | Úloha | Pozorování | Nápověda | Co si účastník myslí | Readback | Interpretace |
 |---|---|---|---|---|---|
-| D Rezervace salonku | nezjištěno | nezjištěno | nezjištěno | NOT RUN | až po provedení (C12) |
-| Debrief | nezjištěno | — | nezjištěno | — | — |
+| D Rezervace salonku | provedeno 5. 12. 2026 (P1), žádost sám schválil | žádná | „mám to“ | Salonek / Kovo, CONFIRMED, jediná aktivní | úspěch (CONFIRMED povolen) — [C12](evidence-and-evolution.md#c12--provedení-validace) |
+| Debrief | nekladen | — | — | — | — |
 
 ## Před C12
 

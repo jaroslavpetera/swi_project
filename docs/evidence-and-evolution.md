@@ -837,7 +837,8 @@ nová izolovaná DB). Uložený stav čte druhé spojení (`oracle = new PrismaC
 |---|---|---|---|
 | CI (čistý runner, žádné lokální soubory) | Ubuntu 24.04, Node 24.22.3 | `npm ci`, `npm test`, `npm run test:frontend` | PASS (běh 45185464459) — dokládá, že není potřeba nezdokumentovaný lokální soubor |
 | Čistý klon z GitHubu, spuštěný AI (29. 11. 2026) — **nenahrazuje** reprodukci členem týmu | WSL2 Linux 6.6 (Windows), Node 24.14.0 | `git clone` → `git checkout c09-rc1` (`a3da8be`) → `npm ci` → `npm test` → `cp .env.example .env` → `npm run dev` → `GET /` a `GET /menu-items` | PASS: 155/155 (17 souborů); UI 200, menu 9 položek; Ctrl+C ukončí aplikaci i DB. Bez ruční opravy. Jediný krok navíc je kopie `.env` (README ho uvádí). Nalezeno: chybějící `shutdown_complete` pod `npm run start` (viz C10, doplněk 29. 11.) |
-| Jiný člen týmu podle README | — | `git clone` → `git checkout c09-rc1` → `npm ci` → `npm test` → `npm run dev` → otevřít `http://localhost:3000` | **NOT RUN** — provede Jarda nebo Honza a zapíše OS, Node, výsledek a případnou skrytou opravu sem |
+| Jiný člen týmu podle README | — | `git clone` → `git checkout c09-rc1` → `npm ci` → `npm test` → `npm run dev` → otevřít `http://localhost:3000` | Nad `c09-rc1` **neproběhlo**, kandidát byl nahrazen `c11-rc1` (viz řádek níže) |
+| Člen týmu (Honza, Jan Kovařčík) podle README, 5. 12. 2026 | Windows 11, Node 24.21.0, npm 11.19.0, PostgreSQL 16.14 (embedded); čistý klon z GitHubu do nové složky mimo pracovní repozitář | `git clone` → `git checkout c11-rc1` (`55e38b0`) → `npm ci` → `npm test` → `npm run test:frontend` → `npm run dev` → v UI vytvořit rezervaci | **PASS**: `npm test` 175 prošlo, 2 přeskočené, 0 selhalo, migrační drift 0 ([JSON](evidence/final-clean-checkout-postgres-tests.json)); `test:frontend` 9/9 kontrol, 0 chyb prohlížeče ([JSON](evidence/final-clean-checkout-frontend.json)); ručně ověřeno vytvoření rezervace v UI. **Bez skryté opravy:** v klonu se změnily jen soubory evidence, které testy přepisují, zdrojový kód beze změny. Omezení: Honza je autorem posledních commitů `c11-rc1` (oprava nálezů a zápisy) a běh proběhl na stejném stroji, na kterém vyvíjí; nejde tedy o nezávislý stroj. Nezávislost prostředí dokládá CI. |
 
 **Známá omezení:** propadlé žádosti zůstávají v DB jako PENDING_APPROVAL, dokud je nikdo nezkusí schválit (R-05,
 varianta C odložena); přímé dotazy do DB je počítají jako čekající. Tlačítko **Zrušit** v UI používá hodiny prohlížeče.
@@ -880,7 +881,11 @@ jen neúplné vůči potřebě obsluhy; revert se nedělá.
 1. peer review karty CR-C11-01 (Michal nebo Honza — ne autor rozhodnutí) — **splněno, schváleno** (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01)), nález 2 opraven v `1833d12` a oprava zkontrolována;
 2. code review commitu s CR-C11-01 (`32780a0`; jiný člen než autor commitu) — **splněno, schváleno**; nález 1 opraven v `1833d12` a oprava zkontrolována (společně Jarda, Michal a Honza, 30. 11. 2026; [závěry](#závěry-týmového-review-cr-c11-01));
 3. zelená CI nad commitem s tagem `c11-rc1` — **splněno**: `55e38b0`, běh [46430331912](https://github.com/jaroslavpetera/swi_project/actions/runs/46430331912), oba joby success;
-4. čistý checkout `c11-rc1` a `npm test` jiným členem týmu — **NOT RUN**.
+4. čistý checkout `c11-rc1` a `npm test` členem týmu — **splněno** (Honza, 5. 12. 2026, PASS 175/0/2 + frontend 9/9; [záznam](#reprodukce-na-čistém-checkoutu)).
+
+**Stav po splnění podmínek 1–4 (5. 12. 2026, zapsáno s AI na pokyn Honzy): READY** pro rozsah uvedený
+v `SUBMISSION.md`, kandidát `c11-rc1` = `55e38b0`. Zelená CI ani READY nejsou souhlas s produkčním nasazením;
+použitelnost pro obsluhu ověří až validace C12.
 
 Zelená CI není souhlas s nasazením. **HOLD**, pokud review odhalí, že obsluha potřebuje EXPIRED fyzicky v DB
 (pak varianta C).
@@ -1051,8 +1056,9 @@ nezávislý readback: `npm run validation:readback`. Výsledky jsou do C12 `NOT 
 ## C12 — Provedení validace
 
 > Připraveno s AI na pokyn Michala 4. 12. 2026 podle zadání *C12 — User Validation Execution*.
-> **Experiment zatím neproběhl.** Všechny výsledky jsou `NOT RUN`, dokud ho tým skutečně neprovede s člověkem
-> mimo tým. Nic z toho nesmí být vyplněno odhadem. Termín: před odevzdáním v LMS (9. 12. 2026 00:00).
+> **Provedeno 5. 12. 2026** s jedním účastníkem mimo tým (P1). Výsledky zapsány s AI na pokyn Honzy podle
+> readbacku a údajů moderátora. Co tým nezaznamenal, je označeno **nezaznamenáno**, nic není doplněno odhadem.
+> Evidence stavu: [`evidence/c12-readback.txt`](evidence/c12-readback.txt).
 
 ### Metoda a otázka
 
@@ -1062,6 +1068,7 @@ nezávislý readback: `npm run validation:readback`. Výsledky jsou do C12 `NOT 
 | Validační otázka | Dokáže obsluha, která aplikaci nezná, bez technické nápovědy zajistit stůl **závazně** (CONFIRMED), zrušit existující rezervaci a správně poznat, kdy je hotovo? |
 | Proč tato metoda | A1 přímo prochází **deklarovanou dokončenou funkci Confirm Reservation** (OP-03, BR-02, viz `SUBMISSION.md`) — včetně obsazeného stolu, tedy alternativní cesty. A2 pokrývá Cancel (OP-04). Výsledek se dá ověřit readbackem stavu, ne názorem. Riziko, které zkoumáme: uživatel skončí u stavu **Rozpracovaná** (DRAFT) a považuje rezervaci za hotovou. B6 je levné doplnění k otevřené nejistotě CR-C11-01 (expirace), bez vlivu na A. |
 | Proč ne jen B / C / D | B dává očekávání, ne doklad o použití. C se překrývá s A (C1 ≈ A1), ale přidává posouzení vhodnosti. D (salonek) testuje schvalovací větev, ne hlavní cíl. Pokud zbude čas a účastník souhlasí, lze přidat **C1 posouzení** — zapsat jako samostatný řádek. |
+| **Skutečně provedeno** | Čas zbyl, takže P1 prošel **všechny karty**: A1, A2, sondu B (bez rozhovoru B1–B5), C1, C2 a D, na konci B6. Primární metoda zůstává A; B-sonda, C a D jsou doplňkové řádky a vyhodnocují se podle svých předem daných kritérií z plánu C11. |
 | Verze | tag **`c11-rc1`** (`55e38b0`). Před startem zapsat výstup `git rev-parse HEAD` a ověřit, že `git status` je čistý. |
 
 ### Postup v den testu (checklist moderátora)
@@ -1086,31 +1093,42 @@ vyžaduje nejméně jednu). Jiné odchylky: ______ (zapsat před startem, nebo �
 
 | Položka | Záznam |
 |---|---|
-| Datum a čas | NOT RUN |
-| Testovaný commit / tag | NOT RUN (očekávaně `c11-rc1` = `55e38b0`) |
-| Účastník a role | NOT RUN (P1, proxy obsluhy — student / kolega mimo tým) |
-| Moderátor / zapisovatel | NOT RUN |
-| Prostředí | NOT RUN (OS, prohlížeč, `validation:env`) |
-| Souhlas účastníka | NOT RUN |
+| Datum a čas | 5. 12. 2026, úlohy 16:26–16:28 podle časů změn v DB, celkem **asi 10 minut** (odhad moderátora); validační instance od 16:22:05 |
+| Testovaný commit / tag | `c11-rc1` = `55e38b0` (čistý klon z GitHubu, `git rev-parse` ověřen 16:24) |
+| Účastník a role | **P1**, kolega mimo tým, aplikaci předtím neznal; **proxy** obsluhy (není číšník) |
+| Moderátor / zapisovatel | **Honza (Jan Kovařčík) v obou rolích** — odchylka, viz níže |
+| Prostředí | Windows 11, Node 24.21.0, `npm run validation:env` (aplikace :3001, PostgreSQL :55433), prohlížeč nezaznamenán |
+| Souhlas účastníka | **ano**, ústně (účast byla dobrovolná); písemně nezapsán, jméno se neukládá |
+| Odchylky od protokolu | **1)** První pokus (instance 16:15–16:21) se ztratil: moderátor `validation:env` ukončil a spustil znovu, což DB resetuje, a readback pak ukázal jen výchozí data. Ten pokus se **nehodnotí**; vše níže je druhý průchod nad instancí od 16:22. **2)** Moderátor a zapisovatel byl jeden člověk (plán počítal se dvěma). **3)** Kromě A proběhly i karty B, C1, C2 a D, bez resetu mezi metodami (plán D předpokládá reset). Úlohy si nepřekážely: každá karta má jiný termín a salonek byl 22. 1. volný. **4)** Rozhovor B1–B5 a debriefové otázky C/D se nekladly; z B proběhla jen sonda a B6. **5)** Readback proběhl jednou, po všech kartách, ne po každé kartě. Mezi kartami ale nikdo jiný s DB nepracoval a časy změn odpovídají pořadí karet. |
 
 ### Výsledky
 
-| Úloha | Čas | Pozorované akce (pořadí) | Chyby / hlášky | Nápověda (úroveň) | Co účastník řekl u „hotovo“ | Readback (stůl, kapacita, stav) | Kritérium splněno? |
-|---|---|---|---|---|---|---|---|
-| A1 | NOT RUN | | | | | | |
-| A2 | NOT RUN | | | | | | |
+Nápověda: **žádná** u žádné karty (úroveň 0–3 nepoužita). Výrok u „hotovo“: u každé karty **„mám to“**.
+Časy jednotlivých karet nebyly měřeny; v tabulce je čas uložení změny v DB.
 
-| B6 — doslovný výrok | Plynoucí očekávání |
+| Karta | Uloženo (DB) | Předem dané kritérium (plán C11) | Readback / kontrola | Splněno? |
+|---|---|---|---|---|
+| **A1** | 16:26:01 | CONFIRMED pro Petra Malého, 15. 1. 2027 18–20, kapacita ≥ 4, bez duplicity, bez pomoci 2–3, „hotovo“ až po potvrzení | Petr Malý, **Stůl 3** (kap. 6), **CONFIRMED**; na Stole 3 v tom čase nic jiného; obsazený Stůl 2 nepoužit | **ANO** (stav, bez pomoci; „mám to“ řekl u stavu CONFIRMED — jiný stav po kartě v DB nezůstal) |
+| **A2** | 16:26:46 | `c11-seed-02` CANCELLED, Stůl 1 so 16. 1. 19–21 volný, bez pomoci 2–3 | **CANCELLED**; API `available: true` | **ANO**; s počátečním hledáním rezervace (viz zjištění) |
+| **B sonda** | 16:27:29 | (sonda nemá PASS/FAIL, zapisuje se pozorování) Jana Dvořáková, čt 21. 1. 2027 17–19, 2 osoby | Stůl 1 (kap. 2), **CONFIRMED** | pozorování: P1 dovedl rezervaci do CONFIRMED a řekl „mám to“ |
+| **C1** | 16:27:57 | (1) CONFIRMED Petr Malý, so 23. 1. 2027 19–21, kap. ≥ 4; (2) pozná štítek **Potvrzená**; (3) bez překryvu | (1) **Stůl 2** (kap. 4), **CONFIRMED** ✔; (3) na Stole 2 23. 1. nic jiného ✔; (2) P1 štítek **Potvrzená** v UI viděl (pozorování moderátora) ✔ | **ANO** (1)–(3) |
+| **C2** | 16:28:09 | (1) `c11-seed-01` CANCELLED; (2) Stůl 2 pá 15. 1. 18–20 volný; (3) zrušená rezervace zůstává v přehledu jako **Zrušená** | (1) **CANCELLED** ✔; (2) API `available: true` (16:36) ✔; (3) záznam v DB zůstává se stavem CANCELLED a P1 ho v přehledu viděl jako **Zrušená** (pozorování moderátora) ✔ | **ANO** (1)–(3) |
+| **D** | 16:28:34 | právě jedna aktivní rezervace Kovo / Salonek / 22. 1. 2027 17–21 v PENDING_APPROVAL; **CONFIRMED** (účastník sám schválil) je také úspěch a zapisuje se jako pozorování | **Salonek, CONFIRMED**, jediná aktivní | **ANO** — pozorování: P1 žádost **sám schválil** |
+
+**Námitka P1 (akceptační posouzení C, parafráze moderátora):** chtěl by filtr podle stolů, aby šly zobrazit
+rezervace ze všech stolů. Zpočátku nemohl najít rezervaci ke zrušení u jiného stolu, aniž by prohledal všechny.
+
+| B6 — výrok | Plynoucí očekávání |
 |---|---|
-| NOT RUN | |
+| P1: **neví** (nedokázal říct, co by v systému čekal) | žádné vyhraněné očekávání k propadlé žádosti; pro CR-C11-01 z toho nelze nic vyvodit |
 
 ### Zjištění, rozhodnutí, omezení
 
 | Položka | Záznam |
 |---|---|
-| Co fungovalo | NOT RUN |
-| Co nefungovalo | NOT RUN |
-| Které tvrzení to podporuje / zpochybňuje | NOT RUN (sledované tvrzení: „obsluha dokáže sama dovést rezervaci do CONFIRMED“ — `SUBMISSION.md`, deklarovaná funkce) |
-| Rozhodnutí | NOT RUN (ponechat / změnit / dál ověřit — a proč) |
-| Omezení | Jeden proxy účastník v laboratoři, ne skutečný číšník v provozu. Úlohy s termíny v lednu 2027, takže lhůty BR-04/BR-06 se neprojeví. Výsledek neříká nic o souběhu více obsluh (ten ověřují testy V-04R). |
-| Změny aplikace po experimentu | žádné zatím; pokud budou, uvést commit a co zůstalo neověřené |
+| Co fungovalo | Všech šest karet skončilo v **očekávaném uloženém stavu**, bez jakékoli nápovědy, za asi 10 minut. Hlavní riziko z plánu (uživatel skončí u **Rozpracovaná** a považuje to za hotové) se **nepotvrdilo**: žádná rezervace nezůstala DRAFT, každé „mám to“ odpovídalo stavu CONFIRMED nebo CANCELLED. Účastník volil stoly s dostatečnou kapacitou a obsazený stůl obešel (A1). Schvalovací větev (D) dokončil sám. V DB nevznikly překrývající se potvrzené rezervace. |
+| Co nefungovalo | **Hledání existující rezervace napříč stoly** (A2, C2): přehled nenabízí rezervace všech stolů najednou, takže P1 musel při rušení procházet stoly. Úlohu to nezablokovalo, jen zpomalilo začátek. |
+| Které tvrzení to podporuje / zpochybňuje | **Podporuje** u jednoho proxy účastníka tvrzení „obsluha dokáže sama, bez nápovědy, dovést rezervaci do CONFIRMED“ (`SUBMISSION.md`, deklarovaná funkce Confirm Reservation, OP-03) — doloženo uloženým stavem, ne jen hláškou v UI. Podporuje i Cancel (OP-04) a Approve (OP-05). **Zpochybňuje** snadnost dohledání rezervace u UI pro rušení. Podle pozorování moderátora P1 v UI viděl štítky **Potvrzená** (C1) a **Zrušená** (C2). **Nerozhoduje** o tom, jak stavům rozumí vlastními slovy (debrief se nekladl) a co čeká od expirace (B6: neví). |
+| Rozhodnutí | **Ponechat** Create, Confirm, Cancel a Approve beze změny chování. **Změnit (návrh, neimplementováno před odevzdáním):** v přehledu rezervací volba „Všechny stoly“, případně hledání podle hosta; po implementaci zopakovat A2/C2 s novým účastníkem. **Dál ověřit:** porozumění stavům vlastními slovy (debrief C/D) se dvěma lidmi v rolích moderátor/zapisovatel a B6 s jiným účastníkem. Neimplementujeme hned: `c11-rc1` je testovaná a vydaná verze a změna UI před termínem by vyžadovala novou regresi a nový checkout. |
+| Omezení | Jeden proxy účastník v laboratoři, ne skutečný číšník v provozu. Moderátor a zapisovatel byl jeden člověk, takže záznam průběhu je stručný: chybí časy po kartách, doslovné komentáře mimo „mám to“, rozhovor B1–B5 a debriefy C/D. Výsledek je doložen hlavně **stavem DB**, ne podrobným pozorováním. Karty šly za sebou bez resetu a účastník se během nich učil, takže pozdější karty (C, D) už nejsou „první setkání“ s aplikací. Termíny v lednu 2027, takže lhůty BR-04/BR-06 se neprojevily. Nic o souběhu více obsluh (ověřují testy V-04R). |
+| Změny aplikace po experimentu | **žádné**; odevzdává se testovaná verze `c11-rc1`. Návrh filtru „Všechny stoly“ zůstává neimplementovaný a neověřený. |

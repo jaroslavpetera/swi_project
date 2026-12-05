@@ -1,23 +1,25 @@
 # Závěrečné odevzdání — Hospoda Devs
 
-<!-- Připraveno s AI na pokyn Michala Křižáka 4. 12. 2026 podle šablony SUBMISSION.md z LMS (C12).
-     Položky označené DOPLNIT musí vyplnit tým; nic z nich se nesmí odhadovat. -->
+<!-- Připraveno s AI na pokyn Michala Křižáka 4. 12. 2026 podle šablony SUBMISSION.md z LMS (C12);
+     doplněno 5. 12. 2026 (identifikace týmem, čistý checkout a C12 s AI na pokyn Jana Kovařčíka). -->
 
 ## 1. Identifikace
 
 - **Projekt / doména:** rezervace stolů v hospodě. Stůl je exkluzivní Resource; k rezervaci se váže objednávka a účet. Rozsah je v [`README.md`](README.md#rozsah).
-- **Tým / cvičení:** Hospoda Devs, cvičení Svatopluk Štolfa (**DOPLNIT den a čas**).
+- **Tým / cvičení:** Hospoda Devs, cvičení Svatopluk Štolfa (**PO 14:15**).
 - **Členové:**
-  - Jaroslav Petera (**DOPLNIT os. číslo**)
-  - Michal Křižák (**DOPLNIT os. číslo**)
-  - Jan Kovařčík (**DOPLNIT os. číslo**)
+  - Jaroslav Petera (**PET0742**)
+  - Michal Křižák (**KRI0375**)
+  - Jan Kovařčík (**KOV0406**)
 - **Repozitář:** https://github.com/jaroslavpetera/swi_project (veřejný)
 - **Odevzdaný commit / tag:**
   - Release candidate je **`c11-rc1`** = `55e38b0`.
   - ZIP vzniká příkazem `npm run submission:zip` (`git archive` commitnutého stavu, nic necommitnutého). Přesné ID
     odevzdaného commitu je v **komentáři ZIP souboru** (zapisuje ho `git archive`; zobrazí ho např. `unzip -z`)
     a ve výstupu příkazu spolu se SHA-256. Commit je dostupný ve veřejném repozitáři.
-  - Commity po `c11-rc1` mění jen dokumentaci a evidenci (C12, tento soubor), kód ne.
+  - Commity po `c11-rc1` nemění kód aplikace, testy ani schéma (`src/`, `tests/`, `prisma/`). Mění dokumentaci a evidenci
+    (C12, čistý checkout, tento soubor) a přidávají jen skript pro sestavení ZIPu (`scripts/build-submission.mjs`,
+    `npm run submission:zip` v `package.json`).
 - **Build, spuštění, testy:** [`README.md` › Setup](README.md#setup)
   - `npm ci`
   - `npm run dev` → `http://localhost:3000`
@@ -70,7 +72,8 @@
 - **Známá omezení / neověřená tvrzení:**
   - BR-02 obchází ruční zápis SQL do DB (R-02, ADR-03 — přijato).
   - Výkon je ověřen jen lokálně (p95 145–239 ms při 50 souběžných, limit 500 ms), ne v produkčním nasazení.
-  - Uživatelská validace C12 zatím **NOT RUN**.
+  - Validace C12 (5. 12. 2026, P1): A1 i C1 skončily **CONFIRMED** na vhodném stole, bez nápovědy, ověřeno readbackem
+    stavu. Jde ale o jednoho proxy účastníka a záznam průběhu je stručný.
 
 ## 4. Index existujících výstupů
 
@@ -80,13 +83,13 @@
 | C02 — Specifikace v0.1/v0.2, změna schvalování, ověření | [`specification.md`](docs/specification.md) (v0.2, schváleno 26. 10. 2026); diagramy `docs/diagrams/`; [`c02-completion-evidence.md`](docs/c02-completion-evidence.md); [`c02-requirement-review.md`](docs/c02-requirement-review.md); [`c02-completion-impact.md`](docs/c02-completion-impact.md); `docs/evidence/c02-*.json`. **Mezera:** původní pořadí analýzy (přiznáno v [bodu 10](docs/c02-completion-evidence.md#bod-10--původní-pořadí-analýzy)) |
 | C03–C04 — AS-IS, architektura, rozhodnutí, návrh, implementace | [`architecture-and-decisions.md`](docs/architecture-and-decisions.md) § C03 Part A, C03 — Architecture, ADR-03/04, Review A9/HC3; [`c03-technical-completion.md`](docs/c03-technical-completion.md); tag `c03-architecture`; `docs/evidence/c03-*.json`. C04 Quality & Measurement se nevyžaduje; měření je v C03/C07 (`scripts/postgres-load.ts`) |
 | C05 — DD, odvozené testy, běh, konzistence DD a kódu | [C05 Detailed Design](docs/architecture-and-decisions.md#c05-detailed-design); [C05 DD Verification Evidence](docs/evidence-and-evolution.md#c05-dd-verification-evidence); tag `c05-detailed-design`; [`tasks-cv5.md`](docs/tasks-cv5.md) |
-| C06 — hodnocení jiného týmu, přijaté nálezy, dispozice | přijaté hodnocení [`SWI_C06_Assessment_Hospoda_Devs.md`](docs/SWI_C06_Assessment_Hospoda_Devs.md) (baseline `a8f1052`); dispozice F1–F3 v [C06 Internal Evidence Assessment](docs/evidence-and-evolution.md#c06-internal-evidence-assessment). **Mezera:** náš tým hodnocení jiného týmu neodevzdal — na cvičení C06 nebyl |
+| C06 — hodnocení jiného týmu, přijaté nálezy, dispozice | **Naše hodnocení jiného týmu:** [`SWI-LAB_review_L06.md`](docs/SWI-LAB_review_L06.md) — tým SWI-LAB (https://github.com/thspowered/SWI-LAB), baseline `db9c523`, 26. 10. 2026; tři ověřené nálezy (časová zóna, hranice OP-01 doložená přežívající mutací, rozpor REQ-16 ↔ OP-04). Že je hodnocený tým dostal, dokládá jejich [PR #9](https://github.com/thspowered/SWI-LAB/pull/9): F-01, F-02 a F-03 tam reprodukují a dispozicují (F-01/F-02 ACCEPT a opraveno, F-03 DEFER). Soubor byl do našeho repozitáře přidán až 5. 12. 2026. **Přijaté hodnocení:** [`SWI_C06_Assessment_Hospoda_Devs.md`](docs/SWI_C06_Assessment_Hospoda_Devs.md) (baseline `a8f1052`; hodnotící tým v souboru nevyplnil název); dispozice F1–F3 v [C06 Internal Evidence Assessment](docs/evidence-and-evolution.md#c06-internal-evidence-assessment) |
 | C07/C08 (CP1) — A technické review, B rizika, C status report | A: [`c08-technical-review.pptx`](docs/c08-technical-review.pptx) + osnova v [`tasks-cv7.md`](docs/tasks-cv7.md); B: [C07 Risk Assessment](docs/evidence-and-evolution.md#c07-risk-assessment) R-01…R-05 + issues; C: původní status report [`c08-project-status.pptx`](docs/c08-project-status.pptx); baseline tag `c07-reporting-baseline` |
 | C08 — řízená změna, baseline testy, dopady/varianty, rozhodnutí | [CR-C08-01](docs/intent-and-change.md#c08--cr-c08-01--controlled-change-card); [baseline a TC-C08-01…03](docs/evidence-and-evolution.md#c08-controlled-change--baseline-a-test-cases); tag `c08-before`; `tests/spec/c08-baseline.test.ts`; [`tasks-cv8.md`](docs/tasks-cv8.md) |
-| C09 — výsledek změny, review, regrese, CI, čistý checkout, release | [C09 Integration, CI and Release Record](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record); navazující [CR-C11-01](docs/intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c) (varianta C po peer review); tagy `c09-rc1`, `c11-rc1`; CI [`ci-runs.json`](docs/evidence/ci-runs.json); [`tasks-cv9.md`](docs/tasks-cv9.md). **Mezera:** čistý checkout `c11-rc1` **členem týmu** — NOT RUN (AI klon na WSL2/Windows proběhl, nenahrazuje ho) |
+| C09 — výsledek změny, review, regrese, CI, čistý checkout, release | [C09 Integration, CI and Release Record](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record); navazující [CR-C11-01](docs/intent-and-change.md#cr-c11-01--controlled-change-card-aktivní-expirace-varianta-c) (varianta C po peer review); tagy `c09-rc1`, `c11-rc1`; CI [`ci-runs.json`](docs/evidence/ci-runs.json); [`tasks-cv9.md`](docs/tasks-cv9.md). čistý checkout `c11-rc1` členem týmu 5. 12. 2026 — PASS ([záznam](docs/evidence-and-evolution.md#reprodukce-na-čistém-checkoutu), [`final-clean-checkout-postgres-tests.json`](docs/evidence/final-clean-checkout-postgres-tests.json), [`final-clean-checkout-frontend.json`](docs/evidence/final-clean-checkout-frontend.json)) |
 | C10 — čtyři provozní situace, výsledky, logy | [C10 — Provozní situace a logy](docs/evidence-and-evolution.md#c10--provozní-situace-a-logy); `scripts/c10-operations.mjs`; `docs/evidence/c10-operations-{before,after}.{json,log}`, `c11-operations-expiry.*`; `src/logging.ts` |
 | C11 — všechny čtyři plány validace A–D | [`c11-validation-plan.md`](docs/c11-validation-plan.md), [`c11-participant-cards.md`](docs/c11-participant-cards.md); `npm run validation:env` / `validation:readback` |
-| C12 — provedená validace, zjištění, závěr | [C12 — Provedení validace](docs/evidence-and-evolution.md#c12--provedení-validace): metoda A + B6, postup a formulář. **Stav: NOT RUN — DOPLNIT po provedení s účastníkem mimo tým** |
+| C12 — provedená validace, zjištění, závěr | [C12 — Provedení validace](docs/evidence-and-evolution.md#c12--provedení-validace): primárně metoda A (A1, A2), navíc sonda B, C1, C2, D a B6 s jedním účastníkem mimo tým (P1, proxy), `c11-rc1`, 5. 12. 2026. Všech 6 karet bez nápovědy skončilo v očekávaném stavu podle [readbacku](docs/evidence/c12-readback.txt). Zjištění: chybí zobrazení rezervací všech stolů najednou pro rušení (návrh změny, neimplementováno). **Mezery:** jeden člověk v roli moderátora i zapisovatele, bez rozhovoru B1–B5 a debriefů; první pokus ztracen resetem prostředí (přiznáno v záznamu) |
 
 ## 5. Závěrečné technické zhodnocení
 
@@ -102,14 +105,21 @@
   - Cena: ruční SQL pravidlo obchází (R-02).
   - Měření (C07, nález F1) ukázalo, že zámek není úzké hrdlo: p95 ≤ 500 ms při 50 souběžných.
 - **Co je neúplné nebo neověřené:**
-  - C12 validace s účastníkem mimo tým — NOT RUN.
-  - Čistý checkout členem týmu — NOT RUN.
+  - C12: jeden proxy účastník, stručný záznam průběhu (jeden člověk v roli moderátora i zapisovatele, bez rozhovoru
+    B1–B5 a debriefů). Porozumění stavům ani očekávání u expirace (B6: „neví“) tím doložené nejsou. Návrh filtru
+    „Všechny stoly“ zůstává neimplementovaný.
   - Řádek o zastavení procesu na Windows při Ctrl+C není ověřen (test je na Windows přeskočený).
+    Prakticky: když se `npm run dev` ukončí jinak než Ctrl+C (zavření terminálu), lokální PostgreSQL zůstane běžet
+    a další start selže; řeší se `pg_ctl stop -D .local/postgres`.
   - Po výpadku DB může pod zátěží selhat víc HTTP požadavků, jeden na každé mrtvé spojení v poolu (C11, mimo rozsah).
-  - Plynou z toho dvě omezení: použitelnost pro obsluhu zatím není doložena a reprodukovatelnost je doložena jen strojem
-    (CI, AI klon), ne člověkem.
-- **Rozhodnutí o release:** **CONDITIONAL** pro uvedený rozsah, kandidát `c11-rc1`
+  - Čistý checkout členem týmu proběhl (PASS), ale na stejném stroji, na kterém vývojář pracuje; nezávislé prostředí
+    dokládá jen CI.
+  - Z toho plyne: použitelnost pro obsluhu je doložena pro jednoho proxy účastníka, a to hlavně uloženým stavem.
+    Hledání rezervace u jiného stolu je slabé místo UI.
+- **Rozhodnutí o release:** **READY** pro uvedený rozsah, kandidát `c11-rc1` = `55e38b0`
   ([rozhodnutí](docs/evidence-and-evolution.md#rozhodnutí-o-release-candidate)).
-  - Podmínky 1–3 (peer review, code review, zelená CI) jsou splněné.
-  - Zbývá podmínka 4: čistý checkout a `npm test` členem týmu.
-  - Na READY se změní, až tým zapíše bod 4. Validace C12 pak ukáže, jestli je produkt použitelný pro cílovou roli.
+  - Podmínky 1–4 jsou splněné: peer review, code review, zelená CI a čistý checkout členem týmu 5. 12. 2026
+    (175 prošlo, 2 přeskočené, 0 selhalo; frontend 9/9).
+  - READY se týká technické připravenosti kandidáta. Validace C12 u jednoho proxy účastníka podpořila hlavní cíl
+    (všech 6 karet bez nápovědy, včetně Confirm, Cancel a schválení salonku). Ukázala ale slabé hledání rezervací
+    napříč stoly; to je kandidát na další změnu, ne blokující vada.
